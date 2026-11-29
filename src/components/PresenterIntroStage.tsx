@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { KeynoteImage } from './KeynoteMotion';
 
 const PRESENTER_PORTRAIT =
-  '/src/assets/images/tech_founder_student_1795943134270.jpg';
+  import.meta.env.BASE_URL + 'src/assets/images/tech_founder_student_1795943134270.jpg';
 
 const NAME_LINE = 'Ishwar Pujara';
 const ROLE_LINE = '12th Standard Computer Engineering';
