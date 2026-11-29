@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --surface-canvas: #ffffff;
+  --surface-subtle: #f8f9fa;
+  --ink-primary: #202124;
+  --ink-secondary: #5f6368;
+  --border-hairline: #dadce0;
+  --accent-google-blue: #1a73e8;
+
+  /* Ultra-wide & projector-calibrated fluid type scale */
+  --type-hero: clamp(2.85rem, 1.8rem + 3.4vw, 6.5rem);
+  --type-display: clamp(2.15rem, 1.35rem + 2.3vw, 4.5rem);
+  --type-title: clamp(1.75rem, 1.15rem + 1.65vw, 3.25rem);
+  --type-card-title: clamp(1.05rem, 0.9rem + 0.45vw, 1.45rem);
+  --type-lead: clamp(1.05rem, 0.9rem + 0.55vw, 1.55rem);
+  --type-body: clamp(0.92rem, 0.84rem + 0.28vw, 1.18rem);
+  --type-caption: clamp(0.75rem, 0.7rem + 0.18vw, 0.94rem);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: var(--type-body);
+    line-height: 1.55;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--ink-primary);
+  }
+
+  h1 {
+    line-height: 1.02;
+    letter-spacing: -0.038em;
+  }
+
+  h2 {
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.type-hero {
+  font-family: var(--font-display);
+  font-size: var(--type-hero);
+  line-height: 0.96;
+  letter-spacing: -0.042em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--type-display);
+  line-height: 1.03;
+  letter-spacing: -0.036em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-title {
+  font-family: var(--font-display);
+  font-size: var(--type-title);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.type-card-title {
+  font-family: var(--font-display);
+  font-size: var(--type-card-title);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  font-weight: 700;
+}
+
+.type-lead {
+  font-family: var(--font-sans);
+  font-size: var(--type-lead);
+  line-height: 1.52;
+  letter-spacing: -0.012em;
+  color: var(--ink-secondary);
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.type-kicker {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-caption);
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.8%, -0.5%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 18s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes gradientSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background-size: 200% auto;
+  animation: gradientSweep 8s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-gradient-text {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Official Sign in with Google Material Button */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 20px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  font-size: 14px;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 400px;
+  min-width: min-content;
+}
+
+.gsi-material-button:hover {
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+
+.gsi-material-button:disabled {
+  cursor: default;
+  background-color: #ffffff61;
+  border-color: #1f1f1f1f;
+}
+
+.gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button-icon {
+  height: 20px;
+  margin-right: 12px;
+  min-width: 20px;
+  width: 20px;
+}
+
+.gsi-material-button-contents {
+  flex-grow: 1;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+

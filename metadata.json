@@ -1,0 +1,6 @@
+{
+  "name": "STEAM Education Keynote",
+  "description": "World-class 20-slide interactive STEAM Education keynote presentation for Grades 6-12 by Ishwar Pujara at Durgalaxmi Model Secondary School, Attariya, Nepal, with Google Slides sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
