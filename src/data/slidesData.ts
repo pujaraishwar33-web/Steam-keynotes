@@ -20,12 +20,12 @@ export interface SlideMeta {
 }
 
 export const KEYNOTE_IMAGES = {
-  openingRobotics: '/src/assets/images/keynote_opening_robotics_1795939188297.jpg',
-  nepalHydropower: '/src/assets/images/nepal_hydropower_solar_1795939188820.jpg',
-  arduinoLab: '/src/assets/images/arduino_electronics_lab_1795939189868.jpg',
-  smartAgriculture: '/src/assets/images/smart_agriculture_iot_1795939189094.jpg',
-  designStudio: '/src/assets/images/students_design_studio_1795939189972.jpg',
-  futureHorizon: '/src/assets/images/future_closing_horizon_1795939190091.jpg',
+  openingRobotics: import.meta.env.BASE_URL + 'src/assets/images/keynote_opening_robotics_1795939188297.jpg',
+  nepalHydropower: import.meta.env.BASE_URL + 'src/assets/images/nepal_hydropower_solar_1795939188820.jpg',
+  arduinoLab: import.meta.env.BASE_URL + 'src/assets/images/arduino_electronics_lab_1795939189868.jpg',
+  smartAgriculture: import.meta.env.BASE_URL + 'src/assets/images/smart_agriculture_iot_1795939189094.jpg',
+  designStudio: import.meta.env.BASE_URL + 'src/assets/images/students_design_studio_1795939189972.jpg',
+  futureHorizon: import.meta.env.BASE_URL + 'src/assets/images/future_closing_horizon_1795939190091.jpg',
 } as const;
 
 export interface KeynoteSection {
