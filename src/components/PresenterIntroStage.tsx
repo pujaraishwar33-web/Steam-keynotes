@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { KeynoteImage } from './KeynoteMotion';
 
 const PRESENTER_PORTRAIT =
-  import.meta.env.BASE_URL + 'src/assets/images/tech_founder_student_1795943134270.jpg';
+  import.meta.env.BASE_URL + 'assets/aistudio/Creative_Coding_Student_at_Laptop_b1e2d7bd.png';
 
 const NAME_LINE = 'Ishwar Pujara';
 const ROLE_LINE = '12th Standard Computer Engineering';
@@ -158,18 +158,20 @@ export const PresenterIntroStage: React.FC<PresenterIntroStageProps> = ({
           </div>
         </motion.div>
 
-        {/* Right: Tech Enthusiast Student Portrait (No Text Overlay) */}
+        {/* Right: Tech Enthusiast Student Illustration (No Text Overlay) */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 32 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 2.2, delay: 0.25, ease: KEYNOTE_EASE }}
-          className="lg:col-span-6 hidden sm:flex items-center"
+          className="lg:col-span-6 hidden sm:flex items-center justify-center"
         >
-          <div className="relative w-full h-[clamp(300px,64dvh,660px)] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-[0_24px_60px_rgba(15,23,42,0.10)]">
+          <div className="relative w-full max-h-[68dvh] aspect-[3/2] rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
             <KeynoteImage
               src={PRESENTER_PORTRAIT}
-              alt="Passionate computer engineering student and tech enthusiast"
-              className="w-full h-full"
+              alt="Creative coding student working on laptop with AI and innovation symbols"
+              className="w-full h-full !bg-white"
+              imgClassName="!object-contain"
+              zoom={false}
               priority
             />
           </div>

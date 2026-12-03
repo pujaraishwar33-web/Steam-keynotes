@@ -1,17 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { User } from 'firebase/auth';
 import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  LayoutGrid,
   Maximize2,
   Minimize2,
-  MonitorPlay,
-  Pause,
-  Play,
-  Presentation,
   Sparkles,
 } from 'lucide-react';
 import { SLIDES_DATA, SlideMeta } from './data/slidesData';
@@ -20,12 +14,6 @@ import { PresenterIntroStage } from './components/PresenterIntroStage';
 import { NotesDrawer } from './components/NotesDrawer';
 import { OverviewModal } from './components/OverviewModal';
 import { PresenterConsole } from './components/PresenterConsole';
-import { GoogleSlidesModal } from './components/GoogleSlidesModal';
-import {
-  initGoogleAuth,
-  signInWithGoogleSlides,
-  signOutGoogle,
-} from './services/googleAuth';
 
 const TRANSITION_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -38,50 +26,11 @@ export default function App() {
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [isPresenterMode, setIsPresenterMode] = useState(false);
-  const [isGoogleSlidesOpen, setIsGoogleSlidesOpen] = useState(false);
-  const [isAutoplay, setIsAutoplay] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  // Firebase + Google Slides Auth state (token kept strictly in memory)
-  const [googleUser, setGoogleUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isSigningIn, setIsSigningIn] = useState(false);
 
   const touchStartX = useRef<number | null>(null);
   const totalSlides = SLIDES_DATA.length;
   const currentSlide = SLIDES_DATA[currentIndex];
-
-  useEffect(() => {
-    const unsubscribe = initGoogleAuth(
-      (user, token) => {
-        setGoogleUser(user);
-        setAccessToken(token);
-      },
-      () => {
-        setAccessToken(null);
-      }
-    );
-    return () => unsubscribe();
-  }, []);
-
-  const handleGoogleSignIn = useCallback(async () => {
-    setIsSigningIn(true);
-    try {
-      const result = await signInWithGoogleSlides();
-      if (result) {
-        setGoogleUser(result.user);
-        setAccessToken(result.accessToken);
-      }
-    } finally {
-      setIsSigningIn(false);
-    }
-  }, []);
-
-  const handleGoogleSignOut = useCallback(async () => {
-    await signOutGoogle();
-    setGoogleUser(null);
-    setAccessToken(null);
-  }, []);
 
   const goToSlide = useCallback(
     (nextIdx: number) => {
@@ -107,10 +56,8 @@ export default function App() {
     if (currentIndex < totalSlides - 1) {
       setDirection(1);
       setCurrentIndex((i) => i + 1);
-    } else if (isAutoplay) {
-      setIsAutoplay(false);
     }
-  }, [showIntro, completeIntro, currentIndex, totalSlides, isAutoplay]);
+  }, [showIntro, completeIntro, currentIndex, totalSlides]);
 
   const prevSlide = useCallback(() => {
     if (showIntro) return;
@@ -149,15 +96,6 @@ export default function App() {
     }
   }, [currentIndex]);
 
-  // Optional autoplay (disabled by default)
-  useEffect(() => {
-    if (!isAutoplay) return;
-    const id = window.setInterval(() => {
-      nextSlide();
-    }, 10000);
-    return () => window.clearInterval(id);
-  }, [isAutoplay, nextSlide]);
-
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -166,13 +104,12 @@ export default function App() {
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
       if (e.key === 'Escape') {
-        if (isGoogleSlidesOpen) setIsGoogleSlidesOpen(false);
-        else if (isOverviewOpen) setIsOverviewOpen(false);
+        if (isOverviewOpen) setIsOverviewOpen(false);
         else if (isNotesOpen) setIsNotesOpen(false);
         return;
       }
 
-      if (isGoogleSlidesOpen || isOverviewOpen) return;
+      if (isOverviewOpen) return;
 
       if (showIntro) {
         if (e.key === 'ArrowRight' || e.key === 'Enter' || (e.key === ' ' && tag !== 'button')) {
@@ -219,7 +156,6 @@ export default function App() {
     goToSlide,
     totalSlides,
     toggleFullscreen,
-    isGoogleSlidesOpen,
     isOverviewOpen,
     isNotesOpen,
   ]);
@@ -335,30 +271,17 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* Subtle Minimal Stage Control Bar */}
+      {/* Minimal Floating Stage Control Bar */}
       {!showIntro && (
       <nav
         aria-label="Presentation Controls"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/92 hover:bg-white backdrop-blur-xl border border-slate-200/90 text-slate-700 shadow-[0_8px_30px_rgba(15,23,42,0.08)] transition-all"
+        className="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-0.5 px-2 py-1 rounded-full bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200/80 text-slate-600 shadow-[0_4px_20px_rgba(15,23,42,0.06)] opacity-85 hover:opacity-100 transition-all"
       >
-        <button
-          type="button"
-          onClick={() => {
-            setCurrentIndex(0);
-            setShowIntro(true);
-          }}
-          className="p-2 rounded-full hover:bg-slate-100 text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
-          aria-label="Replay Presenter Intro"
-          title="Replay Presenter Intro"
-        >
-          <Sparkles className="w-4 h-4" />
-        </button>
-
         <button
           type="button"
           onClick={prevSlide}
           disabled={currentIndex === 0}
-          className="p-2 rounded-full hover:bg-slate-100 text-slate-700 disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-full hover:bg-slate-100 text-slate-700 disabled:opacity-30 transition-colors cursor-pointer"
           aria-label="Previous slide"
           title="Previous slide (Left Arrow)"
         >
@@ -368,7 +291,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsOverviewOpen(true)}
-          className="px-3 py-1.5 rounded-full hover:bg-slate-100 font-mono-tabular text-xs font-semibold text-slate-900 transition-colors whitespace-nowrap"
+          className="px-2.5 py-1 rounded-full hover:bg-slate-100 font-mono-tabular text-[11px] font-semibold text-slate-800 transition-colors whitespace-nowrap cursor-pointer"
           title="Slide Overview (O)"
         >
           {String(currentIndex + 1).padStart(2, '0')} / {totalSlides}
@@ -378,84 +301,53 @@ export default function App() {
           type="button"
           onClick={nextSlide}
           disabled={currentIndex === totalSlides - 1}
-          className="p-2 rounded-full hover:bg-slate-100 text-slate-700 disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-full hover:bg-slate-100 text-slate-700 disabled:opacity-30 transition-colors cursor-pointer"
           aria-label="Next slide"
           title="Next slide (Right Arrow / Space)"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
 
-        <div className="w-px h-4 bg-slate-200 mx-1" aria-hidden="true" />
+        <div className="w-px h-3.5 bg-slate-200 mx-1" aria-hidden="true" />
 
         <button
           type="button"
-          onClick={() => setIsOverviewOpen(true)}
-          className="p-2 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors"
-          aria-label="Presentation Overview"
-          title="Slide Grid Overview (O)"
+          onClick={() => {
+            setCurrentIndex(0);
+            setShowIntro(true);
+          }}
+          className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+          aria-label="Replay Presenter Intro"
+          title="Replay Presenter Intro"
         >
-          <LayoutGrid className="w-4 h-4" />
+          <Sparkles className="w-3.5 h-3.5" />
         </button>
 
         <button
           type="button"
           onClick={() => setIsNotesOpen((o) => !o)}
-          className={`p-2 rounded-full transition-colors ${
+          className={`p-1.5 rounded-full transition-colors cursor-pointer ${
             isNotesOpen
               ? 'bg-blue-600 text-white'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
           }`}
           aria-label="Speaker Notes"
           title="Speaker Notes (N)"
         >
-          <FileText className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsPresenterMode(true)}
-          className="p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors hidden sm:inline-flex"
-          aria-label="Presenter View"
-          title="Split Presenter Console (P)"
-        >
-          <MonitorPlay className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsAutoplay((a) => !a)}
-          className={`p-2 rounded-full transition-colors ${
-            isAutoplay
-              ? 'bg-emerald-600 text-white'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-          aria-label={isAutoplay ? 'Pause Autoplay' : 'Start Autoplay'}
-          title="Toggle Autoplay"
-        >
-          {isAutoplay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsGoogleSlidesOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-blue-50 text-xs font-semibold text-blue-600 transition-colors whitespace-nowrap"
-          title="Google Slides & Offline HTML Export"
-        >
-          <Presentation className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Google Slides</span>
+          <FileText className="w-3.5 h-3.5" />
         </button>
 
         <button
           type="button"
           onClick={toggleFullscreen}
-          className="p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          className="p-1.5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
           aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
           title="Fullscreen (F)"
         >
           {isFullscreen ? (
-            <Minimize2 className="w-4 h-4" />
+            <Minimize2 className="w-3.5 h-3.5" />
           ) : (
-            <Maximize2 className="w-4 h-4" />
+            <Maximize2 className="w-3.5 h-3.5" />
           )}
         </button>
       </nav>
@@ -475,18 +367,6 @@ export default function App() {
         slides={SLIDES_DATA}
         currentIndex={currentIndex}
         onSelectSlide={goToSlide}
-      />
-
-      {/* Google Slides Integration & HTML Export Modal */}
-      <GoogleSlidesModal
-        isOpen={isGoogleSlidesOpen}
-        onClose={() => setIsGoogleSlidesOpen(false)}
-        slides={SLIDES_DATA}
-        user={googleUser}
-        accessToken={accessToken}
-        isSigningIn={isSigningIn}
-        onSignIn={handleGoogleSignIn}
-        onSignOut={handleGoogleSignOut}
       />
     </div>
   );

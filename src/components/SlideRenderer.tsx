@@ -1942,15 +1942,44 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
           </StaggerItem>
         </div>
 
-        <StaggerItem delay={0.35} className="lg:col-span-6 hidden sm:block">
-          <div className="h-[clamp(280px,56dvh,620px)] w-full rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+        <div className="hidden sm:grid lg:col-span-6 grid-cols-2 gap-4 items-stretch">
+          <StaggerItem
+            delay={0.28}
+            className="col-span-2 h-[clamp(215px,35dvh,400px)] w-full rounded-2xl overflow-hidden border border-[#e2e8f0] shadow-[0_20px_50px_rgba(15,23,42,0.08)] bg-white p-1.5"
+          >
             <KeynoteImage
-              src={KEYNOTE_IMAGES.futureHorizon}
-              alt={slide.imageAlt || 'Earth horizon at dawn'}
-              className="w-full h-full"
+              src={KEYNOTE_IMAGES.closingBuilders}
+              alt={slide.imageAlt || 'Students testing a solar rover against golden Himalayan peaks at dawn'}
+              className="w-full h-full rounded-xl"
+              imgClassName="rounded-xl"
+              priority
             />
-          </div>
-        </StaggerItem>
+          </StaggerItem>
+          <StaggerItem
+            delay={0.44}
+            className="h-[clamp(135px,22dvh,250px)] w-full rounded-2xl overflow-hidden border border-[#e2e8f0] shadow-[0_12px_32px_rgba(15,23,42,0.06)] bg-white p-1.5"
+          >
+            <KeynoteImage
+              src={KEYNOTE_IMAGES.closingCircuitCraft}
+              alt="Precision microcontroller board, gears, and miniature solar lamp prototype"
+              className="w-full h-full rounded-xl"
+              imgClassName="rounded-xl"
+              priority
+            />
+          </StaggerItem>
+          <StaggerItem
+            delay={0.58}
+            className="h-[clamp(135px,22dvh,250px)] w-full rounded-2xl overflow-hidden border border-[#e2e8f0] shadow-[0_12px_32px_rgba(15,23,42,0.06)] bg-white p-1.5"
+          >
+            <KeynoteImage
+              src={KEYNOTE_IMAGES.closingDesignTable}
+              alt="Students sketching UI wireframes beside electronics and 3D-printed bridge parts"
+              className="w-full h-full rounded-xl"
+              imgClassName="rounded-xl"
+              priority
+            />
+          </StaggerItem>
+        </div>
       </div>
     </div>
   );

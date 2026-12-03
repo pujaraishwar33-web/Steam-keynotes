@@ -26,6 +26,9 @@ export const KEYNOTE_IMAGES = {
   smartAgriculture: import.meta.env.BASE_URL + 'src/assets/images/smart_agriculture_iot_1795939189094.jpg',
   designStudio: import.meta.env.BASE_URL + 'src/assets/images/students_design_studio_1795939189972.jpg',
   futureHorizon: import.meta.env.BASE_URL + 'src/assets/images/future_closing_horizon_1795939190091.jpg',
+  closingBuilders: import.meta.env.BASE_URL + 'src/assets/images/closing_future_builders_1796303311804.jpg',
+  closingCircuitCraft: import.meta.env.BASE_URL + 'src/assets/images/closing_circuit_craft_1796303311728.jpg',
+  closingDesignTable: import.meta.env.BASE_URL + 'src/assets/images/closing_design_table_1796303313057.jpg',
 } as const;
 
 export interface KeynoteSection {
@@ -529,8 +532,8 @@ export const SLIDES_DATA: SlideMeta[] = [
     kicker: 'Keynote Closing',
     theme: 'light',
     transition: 'zoom',
-    image: KEYNOTE_IMAGES.futureHorizon,
-    imageAlt: 'Earth horizon illuminated at dawn from space',
+    image: KEYNOTE_IMAGES.closingBuilders,
+    imageAlt: 'Students testing a solar rover against golden Himalayan peaks at dawn',
     summary: "DON'T JUST IMAGINE THE FUTURE. BUILD IT. THANK YOU.",
     bullets: [
       "DON'T JUST IMAGINE THE FUTURE.",
