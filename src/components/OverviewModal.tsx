@@ -33,7 +33,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
             Presentation Overview
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            STEAM Education · 20 Slides · Organized into 4 Keynote Acts
+            STEAM Education · {slides.length} Slides · Organized into 4 Keynote Acts
           </p>
         </div>
         <button

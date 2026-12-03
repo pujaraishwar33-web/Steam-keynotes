@@ -1,25 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Compass,
   Cpu,
   Droplets,
-  FlaskConical,
-  Lightbulb,
-  Play,
-  RotateCcw,
-  Share2,
+  MapPin,
   ShieldAlert,
   Sparkles,
   Sun,
-  Target,
   Waves,
-  Wrench,
 } from 'lucide-react';
 import { KEYNOTE_IMAGES, SlideMeta } from '../data/slidesData';
+import { CompanyBrandId, CompanyBrandLogo } from './CompanyBrandLogo';
 import { CharReveal, KeynoteImage, StaggerItem, WordReveal } from './KeynoteMotion';
 
 interface SlideRendererProps {
@@ -30,41 +24,51 @@ interface SlideRendererProps {
 export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = false }) => {
   const [steamLetterIdx, setSteamLetterIdx] = useState(0);
   const [selectedSkillIdx, setSelectedSkillIdx] = useState(0);
-  const [nepalScene, setNepalScene] = useState<'hydro' | 'agri'>('hydro');
+  const [slide5Idx, setSlide5Idx] = useState(0);
+  const [slide6Idx, setSlide6Idx] = useState(0);
+  const [slide17Idx, setSlide17Idx] = useState(0);
+  const [slide18Idx, setSlide18Idx] = useState(0);
+  const [slide19Idx, setSlide19Idx] = useState(0);
   const [waterLevel, setWaterLevel] = useState(1.8);
-  const [edpStep, setEdpStep] = useState(0);
-  const [mathLens, setMathLens] = useState<'cricket' | 'architecture' | 'ai'>('cricket');
+  const [selectedYcCompany, setSelectedYcCompany] = useState<'stripe' | 'airbnb' | 'dropbox' | null>(null);
   const [projectTier, setProjectTier] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
   const [projectsPaused, setProjectsPaused] = useState(false);
   const [pillarIdx, setPillarIdx] = useState(0);
   const [pillarsPaused, setPillarsPaused] = useState(false);
-  const [challengeStage, setChallengeStage] = useState<1 | 2 | 3>(1);
-  const [timerSeconds, setTimerSeconds] = useState(60);
-  const [timerRunning, setTimerRunning] = useState(false);
   const [showPromptHint, setShowPromptHint] = useState(false);
+  const [heroImgIdx, setHeroImgIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [codeLang, setCodeLang] = useState<'python' | 'javascript' | 'cpp'>('python');
+  const prefersReducedMotion = useReducedMotion();
 
+  // Reset Slide 1 hero showcase to the primary STEAM graphic whenever Slide 1 opens
   useEffect(() => {
-    if (!timerRunning) return;
-    if (timerSeconds <= 0) {
-      setTimerRunning(false);
-      return;
+    if (slide.id === 1) {
+      setHeroImgIdx(0);
     }
-    const id = window.setInterval(() => setTimerSeconds((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(id);
-  }, [timerRunning, timerSeconds]);
+  }, [slide.id]);
 
-  // Auto-advance active spotlight on Slide 4 every 5 seconds
+  // Smoothly cycle Slide 1 images (new STEAM image first, then keynote scenes)
   useEffect(() => {
-    if (slide.id !== 4 || pillarsPaused || compact) return;
+    if (slide.id !== 1 || heroPaused || compact || prefersReducedMotion) return;
+    const id = window.setInterval(() => {
+      setHeroImgIdx((prev) => (prev + 1) % 5);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [slide.id, heroPaused, compact, prefersReducedMotion]);
+
+  // Auto-advance active spotlight on Slide 3 (Five Pillars) every 5 seconds
+  useEffect(() => {
+    if (slide.id !== 3 || pillarsPaused || compact) return;
     const id = window.setInterval(() => {
       setPillarIdx((prev) => (prev + 1) % 5);
     }, 5000);
     return () => window.clearInterval(id);
   }, [slide.id, pillarsPaused, compact]);
 
-  // Auto-slide product cards on Slide 15 every 5 seconds
+  // Auto-slide product cards on Slide 20 (Practical STEAM Projects) every 5 seconds
   useEffect(() => {
-    if (slide.id !== 15 || projectsPaused || compact) return;
+    if (slide.id !== 20 || projectsPaused || compact) return;
     const tiers: Array<'beginner' | 'intermediate' | 'advanced'> = [
       'beginner',
       'intermediate',
@@ -81,352 +85,340 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
 
   const pad = compact
     ? 'p-5 pb-6'
-    : 'px-[clamp(1.75rem,5vw,6rem)] pt-[clamp(1.5rem,3.5vw,3.5rem)] pb-[clamp(4.5rem,7.5vh,5.75rem)]';
+    : 'px-[clamp(1.75rem,5vw,5.5rem)] pt-[clamp(1.25rem,2.8dvh,2.5rem)] pb-[clamp(4.5rem,8dvh,5.5rem)]';
 
-  const wrapperClass = `relative w-full h-full overflow-hidden flex flex-col justify-center bg-white text-[#202124] ${pad}`;
+  const wrapperClass = `relative w-full h-full overflow-y-auto lg:overflow-hidden flex flex-col justify-center bg-white text-[#202124] ${pad}`;
 
-  // SLIDE 1 — OPENING
+  // SLIDE 1 — OPENING (SIMPLE & SMOOTH)
   if (slide.id === 1) {
+    const steamLetters = [
+      { char: 'S', label: 'Science', color: 'text-[#059669]', cardClass: 'bg-emerald-50/75 text-[#059669]' },
+      { char: 'T', label: 'Technology', color: 'text-[#1A73E8]', cardClass: 'bg-blue-50/75 text-[#1A73E8]' },
+      { char: 'E', label: 'Engineering', color: 'text-[#D97706]', cardClass: 'bg-amber-50/75 text-[#D97706]' },
+      { char: 'A', label: 'Arts', color: 'text-[#7C3AED]', cardClass: 'bg-violet-50/75 text-[#7C3AED]' },
+      { char: 'M', label: 'Mathematics', color: 'text-[#0284C7]', cardClass: 'bg-sky-50/75 text-[#0284C7]' },
+    ];
+
+    const heroGallery = [
+      {
+        src: KEYNOTE_IMAGES.steamHero,
+        alt: 'STEAM centerpiece connecting Science, Technology, Engineering, Arts, and Mathematics',
+        zoom: false,
+      },
+      {
+        src: KEYNOTE_IMAGES.openingRobotics,
+        alt: 'Students collaborating around a robotics build',
+        zoom: true,
+      },
+      {
+        src: KEYNOTE_IMAGES.nepalHydropower,
+        alt: 'Clean hydropower and solar energy infrastructure in Nepal',
+        zoom: true,
+      },
+      {
+        src: KEYNOTE_IMAGES.arduinoLab,
+        alt: 'Arduino microcontroller and ultrasonic sensor circuit',
+        zoom: true,
+      },
+      {
+        src: KEYNOTE_IMAGES.designStudio,
+        alt: 'Students designing interactive products and interfaces',
+        zoom: true,
+      },
+    ];
+
+    const activeSlideMedia = heroGallery[heroImgIdx] ?? heroGallery[0];
+
     return (
       <div className="relative w-full h-full overflow-hidden bg-white text-[#202124] flex flex-col justify-between px-[clamp(1.75rem,5vw,6rem)] pt-[clamp(1.5rem,3.5vw,3.25rem)] pb-[clamp(4.5rem,8vh,5.75rem)]">
-        <div
-          className="absolute -top-32 -right-32 w-[48vw] h-[48vw] rounded-full pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(26,115,232,0.05) 0%, rgba(99,102,241,0.02) 45%, transparent 70%)',
-          }}
-        />
-
         {/* Main Hero Split */}
-        <div className="relative z-10 max-w-[1680px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto min-h-0">
-          <StaggerItem delay={0.05} yOffset={22} className="lg:col-span-6 space-y-5">
-            <h1
-              aria-label="STEAM EDUCATION"
-              className="type-hero text-[#202124] relative inline-block pb-2.5 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[3px] after:w-12 after:opacity-75 after:rounded-full after:bg-gradient-to-r after:from-[#059669] after:via-[#1A73E8] after:to-[#7C3AED] after:transition-all after:duration-500 after:ease-out hover:after:w-full hover:after:opacity-100"
-            >
-              <span className="inline-flex" aria-hidden="true">
-                {[
-                  { char: 'S', color: 'text-[#059669]' },
-                  { char: 'T', color: 'text-[#1A73E8]' },
-                  { char: 'E', color: 'text-[#D97706]' },
-                  { char: 'A', color: 'text-[#7C3AED]' },
-                  { char: 'M', color: 'text-[#0284C7]' },
-                ].map((item, i) => (
-                  <CharReveal
+        <div className="relative z-10 max-w-[1640px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto min-h-0">
+          <div className="lg:col-span-6 space-y-5">
+            <h1 aria-label="STEAM EDUCATION" className="type-hero text-[#202124]">
+              <span className="inline-flex items-baseline" aria-hidden="true">
+                {steamLetters.map((item, i) => (
+                  <motion.span
                     key={item.char}
-                    text={item.char}
-                    delay={0.08 + i * 0.025}
-                    className={item.color}
-                  />
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                    animate={
+                      prefersReducedMotion
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 1, y: [0, -6, 0] }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.4 }
+                        : {
+                            opacity: { duration: 0.65, delay: 0.08 + i * 0.08, ease: [0.22, 1, 0.36, 1] },
+                            y: {
+                              duration: 3.6,
+                              delay: 0.7 + i * 0.26,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            },
+                          }
+                    }
+                    className={`inline-block ${item.color}`}
+                  >
+                    {item.char}
+                  </motion.span>
                 ))}
               </span>
               <br />
               <CharReveal
                 text="EDUCATION"
-                delay={0.22}
-                charDelay={0.02}
+                delay={0.35}
+                charDelay={0.022}
                 className="text-[#202124]"
               />
             </h1>
 
-            <StaggerItem delay={0.4} yOffset={12}>
+            <StaggerItem delay={0.5} yOffset={10}>
               <p className="font-display font-bold tracking-[0.03em] text-[clamp(1.2rem,1rem+1.2vw,2.15rem)] bg-gradient-to-r from-[#1A73E8] via-[#4285F4] to-[#6366F1] bg-clip-text text-transparent animate-gradient-text">
                 IMAGINE. CREATE. INNOVATE.
               </p>
             </StaggerItem>
 
-            <StaggerItem delay={0.58} yOffset={12}>
-              <p className="type-lead max-w-xl">
+            <StaggerItem delay={0.65} yOffset={10}>
+              <p className="type-lead max-w-xl text-[#5F6368]">
                 A New Way of Learning, Thinking and Solving Real-World Problems.
               </p>
             </StaggerItem>
-          </StaggerItem>
+          </div>
 
-          {/* 3 Large Editorial Visual Windows */}
-          <div className="hidden lg:grid lg:col-span-6 grid-cols-2 gap-4 items-stretch">
+          {/* Right: Clean Single Visual Frame (New STEAM Image First + Smooth Crossfade) */}
+          <div
+            className="hidden lg:flex lg:col-span-6 flex-col items-center gap-3.5"
+            onMouseEnter={() => setHeroPaused(true)}
+            onMouseLeave={() => setHeroPaused(false)}
+          >
             <StaggerItem
-              delay={0.36}
-              className="col-span-2 h-[clamp(220px,34dvh,420px)] w-full rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]"
+              delay={0.25}
+              className="relative h-[clamp(260px,48dvh,510px)] w-full rounded-3xl overflow-hidden border border-[#e2e8f0] bg-white shadow-[0_20px_50px_rgba(15,23,42,0.07)]"
             >
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.openingRobotics}
-                alt={slide.imageAlt || 'Students collaborating around a robotics build'}
-                className="w-full h-full"
-                priority
-              />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeSlideMedia.src}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeSlideMedia.src}
+                    alt={activeSlideMedia.alt}
+                    className="w-full h-full"
+                    zoom={activeSlideMedia.zoom}
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
             </StaggerItem>
-            <StaggerItem
-              delay={0.55}
-              className="h-[clamp(135px,21dvh,250px)] w-full rounded-xl overflow-hidden border border-[#DADCE0] shadow-sm"
-            >
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.nepalHydropower}
-                alt="Clean hydropower and solar energy infrastructure in Nepal"
-                className="w-full h-full"
-                priority
-              />
-            </StaggerItem>
-            <StaggerItem
-              delay={0.7}
-              className="h-[clamp(135px,21dvh,250px)] w-full rounded-xl overflow-hidden border border-[#DADCE0] shadow-sm"
-            >
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.arduinoLab}
-                alt="Arduino microcontroller and ultrasonic sensor circuit"
-                className="w-full h-full"
-                priority
-              />
-            </StaggerItem>
+
+            <div className="flex items-center gap-2" aria-label="Slide visual selector">
+              {heroGallery.map((media, idx) => {
+                const isSelected = heroImgIdx === idx;
+                return (
+                  <button
+                    key={media.src}
+                    type="button"
+                    onClick={() => setHeroImgIdx(idx)}
+                    aria-label={`Show visual ${idx + 1}: ${media.alt}`}
+                    className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                      isSelected ? 'w-6 bg-[#1A73E8]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Clean STEAM Disciplines Footer */}
-        <StaggerItem delay={0.82} yOffset={10} className="relative z-10 max-w-[1680px] w-full mx-auto">
-          <div className="pt-4 border-t border-[#DADCE0] w-full">
-            <div className="w-full grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs md:text-sm font-semibold tracking-wide">
-              <div className="px-3 py-2 rounded-lg bg-emerald-50/80 border border-emerald-200/70 text-[#059669] text-center">
-                Science
+        {/* Clean Simple STEAM Disciplines Footer */}
+        <StaggerItem delay={0.75} yOffset={8} className="relative z-10 max-w-[1640px] w-full mx-auto">
+          <div className="w-full grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs md:text-sm font-semibold tracking-wide">
+            {steamLetters.map((item, idx) => (
+              <div
+                key={item.label}
+                className={`${
+                  idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+                } px-3 py-2.5 rounded-xl text-center ${item.cardClass}`}
+              >
+                {item.label}
               </div>
-              <div className="px-3 py-2 rounded-lg bg-blue-50/80 border border-blue-200/70 text-[#1A73E8] text-center">
-                Technology
-              </div>
-              <div className="px-3 py-2 rounded-lg bg-amber-50/80 border border-amber-200/70 text-[#D97706] text-center">
-                Engineering
-              </div>
-              <div className="px-3 py-2 rounded-lg bg-violet-50/80 border border-violet-200/70 text-[#7C3AED] text-center">
-                Arts
-              </div>
-              <div className="col-span-2 sm:col-span-1 px-3 py-2 rounded-lg bg-sky-50/80 border border-sky-200/70 text-[#0284C7] text-center">
-                Mathematics
-              </div>
-            </div>
+            ))}
           </div>
         </StaggerItem>
       </div>
     );
   }
 
-  // SLIDE 2 — A QUESTION TO BEGIN
+  // SLIDE 2 — WHAT IS STEAM? (पाँचवटा विषयले के सिकाउँछन्?)
   if (slide.id === 2) {
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <h1 className="type-display text-[#202124]">
-              <WordReveal
-                text="“What will you create to change the world?”"
-                delay={0.14}
-                wordDelay={0.08}
-              />
-            </h1>
-
-            <StaggerItem delay={0.85} className="pt-2 space-y-4">
-              <button
-                type="button"
-                onClick={() => setShowPromptHint((v) => !v)}
-                className="px-5 py-2.5 rounded-lg bg-[#202124] hover:bg-slate-800 text-white text-sm font-medium transition-colors"
-              >
-                {showPromptHint ? 'Hide Classroom Prompt' : 'Reveal Classroom Prompt'}
-              </button>
-              {showPromptHint && (
-                <p className="type-lead max-w-xl">
-                  Look at one everyday challenge in Attariya — clean water, flood safety, farming, or learning. Every breakthrough begins with one student asking why.
-                </p>
-              )}
-            </StaggerItem>
-          </div>
-
-          <StaggerItem delay={0.32} className="lg:col-span-6 hidden sm:block">
-            <div className="h-[clamp(280px,58dvh,640px)] w-full rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.futureHorizon}
-                alt={slide.imageAlt || 'Earth horizon from space'}
-                className="w-full h-full"
-              />
-            </div>
-          </StaggerItem>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 3 — WHAT IS STEAM?
-  if (slide.id === 3) {
     const letters = [
       {
         key: 'S',
         name: 'Science',
-        shortLabel: 'Science',
-        caption: 'Environmental field study & sensors',
-        desc: 'Discovering how nature, energy, matter, and life operate through observation and experiment.',
-        image: KEYNOTE_IMAGES.smartAgriculture,
-        imageAlt: 'Science: environmental field observation, water, and smart crop sensor study',
+        question: 'किन?',
+        desc: 'संसारका घटनाहरू किन र कसरी हुन्छन् भनेर बुझाउँछ।',
+        image: KEYNOTE_IMAGES.steamScience,
+        imageAlt: 'Science: optical prism dispersion, microscope, and natural inquiry lab',
         barBg: 'bg-[#059669]',
         textColor: 'text-[#059669]',
-        softBg: 'bg-emerald-50/70',
+        softBg: 'bg-emerald-50/90',
+        activeCard: 'bg-white border-emerald-200 shadow-[0_12px_30px_rgba(5,150,105,0.08)]',
       },
       {
         key: 'T',
         name: 'Technology',
-        shortLabel: 'Tech',
-        caption: 'Microcontrollers & digital tools',
-        desc: 'Using software, digital tools, networks, and computing systems to extend human capability.',
-        image: KEYNOTE_IMAGES.arduinoLab,
-        imageAlt: 'Technology: microcontroller electronics bench, sensors, and programming tools',
+        question: 'के प्रयोग गर्ने?',
+        desc: 'समस्या समाधान गर्न आवश्यक उपकरण र प्रविधि दिन्छ।',
+        image: KEYNOTE_IMAGES.steamTech,
+        imageAlt: 'Technology: programming laptop, breadboard sensors, and telemetry tablet',
         barBg: 'bg-[#1A73E8]',
         textColor: 'text-[#1A73E8]',
-        softBg: 'bg-blue-50/70',
+        softBg: 'bg-blue-50/90',
+        activeCard: 'bg-white border-blue-200 shadow-[0_12px_30px_rgba(26,115,232,0.08)]',
       },
       {
         key: 'E',
         name: 'Engineering',
-        shortLabel: 'Eng',
-        caption: 'Clean hydropower & solar grids',
-        desc: 'Designing, prototyping, testing, and refining practical solutions under real-world constraints.',
-        image: KEYNOTE_IMAGES.nepalHydropower,
-        imageAlt: 'Engineering: clean hydropower dam and solar energy infrastructure in Nepal',
+        question: 'कसरी बनाउने?',
+        desc: 'विचारलाई वास्तविक वस्तु वा प्रणालीमा बदल्छ।',
+        image: KEYNOTE_IMAGES.steamEng,
+        imageAlt: 'Engineering: hands assembling structural aluminum truss and gear prototype over blueprints',
         barBg: 'bg-[#D97706]',
         textColor: 'text-[#D97706]',
-        softBg: 'bg-amber-50/70',
+        softBg: 'bg-amber-50/90',
+        activeCard: 'bg-white border-amber-200 shadow-[0_12px_30px_rgba(217,119,6,0.08)]',
       },
       {
         key: 'A',
         name: 'Arts',
-        shortLabel: 'Arts',
-        caption: 'Human-centered UI & product design',
-        desc: 'Bringing human empathy, visual clarity, UI/UX design, and storytelling to every invention.',
-        image: KEYNOTE_IMAGES.designStudio,
-        imageAlt: 'Arts: students sketching UI/UX concepts, visual layouts, and physical models',
+        question: 'कसरी सिर्जनशील बनाउने?',
+        desc: 'कल्पना, डिजाइन र मानवीय भावना जोड्छ।',
+        image: KEYNOTE_IMAGES.steamArts,
+        imageAlt: 'Arts: creative studio desk with UI wireframes, color palettes, and product sketches',
         barBg: 'bg-[#7C3AED]',
         textColor: 'text-[#7C3AED]',
-        softBg: 'bg-violet-50/70',
+        softBg: 'bg-violet-50/90',
+        activeCard: 'bg-white border-violet-200 shadow-[0_12px_30px_rgba(124,58,237,0.08)]',
       },
       {
         key: 'M',
         name: 'Mathematics',
-        shortLabel: 'Math',
-        caption: 'Geometry, data & analytical models',
-        desc: 'Modeling patterns, geometry, logic, statistics, and precision behind every system.',
-        image: KEYNOTE_IMAGES.futureHorizon,
-        imageAlt: 'Mathematics: geometric horizon, orbital trajectories, and analytical modeling',
+        question: 'कसरी सही बनाउने?',
+        desc: 'तर्क, मापन र गणनाबाट समाधानलाई सही बनाउँछ।',
+        image: KEYNOTE_IMAGES.steamMath,
+        imageAlt: 'Mathematics: geometric compass, acrylic triangles, calipers, and parabolic curves',
         barBg: 'bg-[#0284C7]',
         textColor: 'text-[#0284C7]',
-        softBg: 'bg-sky-50/70',
+        softBg: 'bg-sky-50/90',
+        activeCard: 'bg-white border-sky-200 shadow-[0_12px_30px_rgba(2,132,199,0.08)]',
       },
     ];
     const active = letters[steamLetterIdx];
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
-          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
-            <h1 className="type-title text-[#202124] mb-3.5">
-              <WordReveal text="Five disciplines. One creative mindset." delay={0.12} />
+        <div className="max-w-[1640px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center h-full min-h-0">
+          {/* Left: Nepali Heading + 5 Simple STEAM Discipline Cards */}
+          <div className="lg:col-span-6 flex flex-col justify-center min-h-0">
+            <h1 className="font-display font-extrabold tracking-[-0.025em] leading-[1.22] text-[clamp(1.65rem,1.05rem+1.65vw,3rem)] text-[#202124] mb-5">
+              <WordReveal text="पाँचवटा विषयले के सिकाउँछन्?" delay={0.1} />
             </h1>
-            <StaggerItem delay={0.35}>
-              <p className="type-lead mb-6 max-w-xl text-[#5F6368]">
-                STEAM blends inquiry, building, and design so students learn how the world works and how to improve it.
-              </p>
-            </StaggerItem>
 
-            <StaggerItem delay={0.5} className="space-y-3.5">
-              <div
-                className="grid grid-cols-5 gap-1.5 p-1.5 rounded-2xl bg-[#F8F9FA] border border-[#e2e8f0]"
-                role="tablist"
-                aria-label="STEAM letters"
-              >
-                {letters.map((item, idx) => {
-                  const isActive = steamLetterIdx === idx;
-                  return (
+            <div className="space-y-2.5" role="tablist" aria-label="STEAM five disciplines">
+              {letters.map((item, idx) => {
+                const isActive = steamLetterIdx === idx;
+                return (
+                  <StaggerItem key={item.key} delay={0.14 + idx * 0.07} yOffset={10}>
                     <button
-                      key={item.key}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setSteamLetterIdx(idx)}
-                      className={`relative py-2.5 px-1 rounded-xl flex flex-col items-center justify-center transition-all duration-300 cursor-pointer ${
+                      className={`w-full text-left rounded-2xl border px-4 py-3.5 transition-all duration-300 cursor-pointer flex items-start gap-3.5 ${
                         isActive
-                          ? 'bg-white shadow-[0_6px_18px_rgba(15,23,42,0.08)] border border-[#e2e8f0]'
-                          : 'border border-transparent hover:bg-white/60'
+                          ? item.activeCard
+                          : 'bg-[#F8F9FA]/70 border-transparent hover:bg-white hover:border-[#e2e8f0]'
                       }`}
                     >
                       <span
-                        className={`font-display text-xl md:text-2xl font-extrabold leading-none ${
-                          isActive ? item.textColor : 'text-[#5F6368]'
+                        className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center font-display text-lg font-extrabold transition-colors duration-300 mt-0.5 ${
+                          isActive
+                            ? `${item.barBg} text-white`
+                            : `${item.softBg} ${item.textColor}`
                         }`}
                       >
                         {item.key}
                       </span>
-                      <span
-                        className={`text-[10px] font-semibold mt-1 tracking-wide ${
-                          isActive ? 'text-[#202124]' : 'text-[#5F6368]/80'
-                        }`}
-                      >
-                        {item.shortLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
 
-              <div className="rounded-2xl bg-white border border-[#e2e8f0] shadow-[0_14px_36px_rgba(15,23,42,0.06)] overflow-hidden">
-                <div className={`h-1 w-full transition-colors duration-300 ${active.barBg}`} aria-hidden="true" />
-                <div className="p-6">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={active.key}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-display text-lg font-extrabold ${active.softBg} ${active.textColor}`}
-                          >
-                            {active.key}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="font-display font-bold text-base md:text-[17px] text-[#202124]">
+                            {item.name}
                           </span>
-                          <h2 className="type-card-title text-[#202124]">
-                            {active.name}
-                          </h2>
+                          <span className={`font-display font-bold text-sm md:text-base ${item.textColor}`}>
+                            {item.question}
+                          </span>
                         </div>
-                        <span className="font-mono-tabular text-xs font-semibold text-[#5F6368]">
-                          0{steamLetterIdx + 1} / 05
-                        </span>
+                        <p
+                          className={`text-sm md:text-[15px] leading-[1.5] mt-1 transition-colors duration-300 ${
+                            isActive ? 'text-[#202124] font-medium' : 'text-[#5F6368]'
+                          }`}
+                        >
+                          {item.desc}
+                        </p>
                       </div>
-                      <p className="type-body mt-3.5 text-[#3C4043] leading-relaxed">
-                        {active.desc}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-            </StaggerItem>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+            </div>
           </div>
 
-          <StaggerItem delay={0.3} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
-            <div className="relative w-full h-full min-h-[300px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#e2e8f0] shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
-              <KeynoteImage
-                key={active.key}
-                src={active.image}
-                alt={active.imageAlt}
-                className="w-full h-full"
-              />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 px-5 py-3 rounded-xl bg-white/92 backdrop-blur-md border border-white/70 shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <span className={`font-display font-extrabold text-base md:text-lg ${active.textColor}`}>
-                    {active.key}
-                  </span>
-                  <span className="text-[#DADCE0]" aria-hidden="true">·</span>
-                  <span className="font-display font-bold text-sm md:text-base text-[#202124]">
-                    {active.name}
-                  </span>
-                </div>
-                <span className="text-xs md:text-sm font-medium text-[#5F6368] text-right">
-                  {active.caption}
-                </span>
-              </div>
+          {/* Right: Clean Smooth Crossfade Image Stage + Minimal Dots */}
+          <StaggerItem
+            delay={0.25}
+            className="lg:col-span-6 min-h-0 hidden sm:flex flex-col items-center justify-center gap-3.5"
+          >
+            <div className="relative w-full h-[clamp(280px,54dvh,550px)] rounded-3xl overflow-hidden bg-white border border-[#e2e8f0] shadow-[0_20px_50px_rgba(15,23,42,0.07)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={active.key}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={active.image}
+                    alt={active.imageAlt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="flex items-center gap-2" aria-label="Discipline image selector">
+              {letters.map((item, idx) => {
+                const isActive = steamLetterIdx === idx;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setSteamLetterIdx(idx)}
+                    aria-label={`View ${item.name} visual`}
+                    className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                      isActive ? `w-6 ${item.barBg}` : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                );
+              })}
             </div>
           </StaggerItem>
         </div>
@@ -434,90 +426,92 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 4 — THE FIVE PILLARS
-  if (slide.id === 4) {
+  // SLIDE 3 — THE FIVE PILLARS (ENGLISH & NEPALI — SIMPLE & SMOOTH)
+  if (slide.id === 3) {
     const pillars = [
       {
         letter: 'S',
         title: 'Science',
-        asks: 'Asks “Why?”',
-        example: 'Photosynthesis, clean water chemistry, climate physics.',
+        titleNp: 'विज्ञान',
+        example: 'Natural laws, clean water chemistry & climate physics.',
+        exampleNp: 'अवलोकन र प्रयोगमार्फत प्रकृतिका नियम बुझ्ने आधार।',
         image: KEYNOTE_IMAGES.smartAgriculture,
         imageAlt: 'Science: soil, water, and environmental inquiry',
-        cardBg: 'bg-emerald-50/45 border-emerald-200',
         topBar: 'bg-[#059669]',
         textAccent: 'text-[#059669]',
+        softBg: 'bg-emerald-50',
+        activeBorder: 'border-emerald-200',
       },
       {
         letter: 'T',
         title: 'Technology',
-        asks: 'Builds tools',
-        example: 'Apps, sensors, cloud data, microcontrollers.',
+        titleNp: 'प्रविधि',
+        example: 'Apps, IoT sensors, cloud systems & microcontrollers.',
+        exampleNp: 'कोडिङ र डिजिटल उपकरणबाट काम सहज बनाउने माध्यम।',
         image: KEYNOTE_IMAGES.arduinoLab,
         imageAlt: 'Technology: microcontrollers, sensors, and digital hardware',
-        cardBg: 'bg-blue-50/45 border-blue-200',
         topBar: 'bg-[#1A73E8]',
         textAccent: 'text-[#1A73E8]',
+        softBg: 'bg-blue-50',
+        activeBorder: 'border-blue-200',
       },
       {
         letter: 'E',
         title: 'Engineering',
-        asks: 'Solves constraints',
-        example: 'Earthquake-safe bridges, turbines, irrigation pumps.',
+        titleNp: 'इन्जिनियरिङ',
+        example: 'Earthquake-safe bridges, turbines & flood alerts.',
+        exampleNp: 'विचारलाई टिकाउ र व्यावहारिक प्रणालीमा बदल्ने कला।',
         image: KEYNOTE_IMAGES.nepalHydropower,
         imageAlt: 'Engineering: clean hydropower and solar infrastructure',
-        cardBg: 'bg-amber-50/45 border-amber-200',
         topBar: 'bg-[#D97706]',
         textAccent: 'text-[#D97706]',
+        softBg: 'bg-amber-50',
+        activeBorder: 'border-amber-200',
       },
       {
         letter: 'A',
         title: 'Arts',
-        asks: 'Shapes experience',
-        example: 'UI/UX design, visual storytelling, ergonomics.',
+        titleNp: 'कला र डिजाइन',
+        example: 'UI/UX design, product aesthetics & storytelling.',
+        exampleNp: 'कल्पना र मानवीय भावना जोडेर प्रविधि उपयोगी बनाउने पक्ष।',
         image: KEYNOTE_IMAGES.designStudio,
         imageAlt: 'Arts: design thinking, sketching, and visual communication',
-        cardBg: 'bg-violet-50/45 border-violet-200',
         topBar: 'bg-[#7C3AED]',
         textAccent: 'text-[#7C3AED]',
+        softBg: 'bg-violet-50',
+        activeBorder: 'border-violet-200',
       },
       {
         letter: 'M',
         title: 'Mathematics',
-        asks: 'Models truth',
-        example: 'Algorithms, geometry, cricket analytics, probability.',
-        image: KEYNOTE_IMAGES.futureHorizon,
+        titleNp: 'गणित',
+        example: 'Algorithms, geometry, cricket stats & probability.',
+        exampleNp: 'तर्क र मापनबाट समाधानलाई प्रमाणित बनाउने भाषा।',
+        image: KEYNOTE_IMAGES.steamMath,
         imageAlt: 'Mathematics: geometry, precision, and analytical trajectories',
-        cardBg: 'bg-sky-50/45 border-sky-200',
         topBar: 'bg-[#0284C7]',
         textAccent: 'text-[#0284C7]',
+        softBg: 'bg-sky-50',
+        activeBorder: 'border-sky-200',
       },
     ];
 
     return (
       <div className={wrapperClass}>
         <div className="max-w-[1680px] w-full mx-auto flex flex-col justify-center">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div className="mb-6">
             <h1 className="type-display text-[#202124]">
-              <WordReveal text="The Five Pillars of STEAM" delay={0.12} />
+              <WordReveal text="The Five Pillars of STEAM" delay={0.1} />
             </h1>
-            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
-              {pillars.map((p, idx) => (
-                <button
-                  key={p.letter}
-                  type="button"
-                  onClick={() => setPillarIdx(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
-                    pillarIdx === idx ? `w-7 ${p.topBar}` : 'w-2 bg-slate-200 hover:bg-slate-300'
-                  }`}
-                  aria-label={`Highlight ${p.title}`}
-                />
-              ))}
-            </div>
+            <StaggerItem delay={0.22} yOffset={8}>
+              <p className="type-lead mt-1.5 text-[#5F6368] leading-[1.45]">
+                STEAM का पाँच आधारस्तम्भ
+              </p>
+            </StaggerItem>
           </div>
 
           <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 xl:gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 xl:gap-5 items-stretch"
             onMouseEnter={() => setPillarsPaused(true)}
             onMouseLeave={() => setPillarsPaused(false)}
           >
@@ -526,108 +520,56 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
               return (
                 <StaggerItem
                   key={p.letter}
-                  delay={0.18 + idx * 0.14}
-                  yOffset={20}
-                  className={`rounded-2xl border overflow-hidden flex flex-col justify-between bg-white transition-all duration-500 ${
-                    isSpotlight
-                      ? 'border-[#cbd5e1] shadow-[0_18px_40px_rgba(15,23,42,0.09)] -translate-y-1'
-                      : 'border-[#e2e8f0] shadow-[0_4px_16px_rgba(15,23,42,0.03)]'
-                  }`}
+                  delay={0.14 + idx * 0.08}
+                  yOffset={14}
+                  className="flex"
                 >
-                  <div>
-                    <div className={`h-1 w-full ${p.topBar}`} aria-hidden="true" />
-                    <div className="p-3 pb-0 h-[clamp(135px,21dvh,225px)] w-full">
-                      <KeynoteImage
-                        src={p.image}
-                        alt={p.imageAlt}
-                        className="w-full h-full rounded-xl"
-                        imgClassName="border border-[#e2e8f0] rounded-xl box-border"
-                      />
-                    </div>
-                    <div className="p-4 pb-2">
-                      <div className={`font-display text-3xl xl:text-4xl font-extrabold tracking-tight mb-1 ${p.textAccent}`}>
-                        {p.letter}
-                      </div>
-                      <h2 className="type-card-title text-[#202124]">
-                        {p.title}
-                      </h2>
-                      <p className={`text-xs font-semibold uppercase tracking-wider mt-1 ${p.textAccent}`}>
-                        {p.asks}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="type-body px-4 pb-4 pt-2">
-                    {p.example}
-                  </p>
-                </StaggerItem>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 5 — WHY IS STEAM IMPORTANT?
-  if (slide.id === 5) {
-    const skills = [
-      { title: 'Critical Thinking', detail: 'Verify evidence before accepting answers and spot hidden assumptions.' },
-      { title: 'Creativity', detail: 'Combine unusual ideas to invent original solutions beyond textbook routines.' },
-      { title: 'Teamwork', detail: 'Unite builders, coders, designers, and speakers around a shared goal.' },
-      { title: 'Communication', detail: 'Present complex prototypes clearly to teachers, judges, and communities.' },
-      { title: 'Problem-Solving', detail: 'Break overwhelming real-world problems into calm, testable engineering steps.' },
-      { title: 'Innovation', detail: 'Transform classroom curiosity into tangible tools that improve daily life.' },
-    ];
-
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <h1 className="type-display text-[#202124]">
-              <WordReveal text="Skills for a Changing World" delay={0.1} />
-            </h1>
-            <StaggerItem delay={0.3}>
-              <p className="type-body max-w-md">
-                Click any capability to spotlight why it matters beyond exams.
-              </p>
-            </StaggerItem>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {skills.map((skill, idx) => {
-              const active = selectedSkillIdx === idx;
-              return (
-                <StaggerItem key={skill.title} delay={0.18 + idx * 0.14}>
                   <button
                     type="button"
-                    onClick={() => setSelectedSkillIdx(idx)}
-                    className={`w-full text-left p-6 rounded-2xl border transition-all ${
-                      active
-                        ? 'bg-[#202124] text-white border-[#202124] shadow-md'
-                        : 'bg-[#F8F9FA] text-[#202124] border-[#DADCE0] hover:border-slate-400 hover:bg-white'
+                    onClick={() => setPillarIdx(idx)}
+                    className={`w-full text-left rounded-3xl border p-3.5 md:p-4 flex flex-col justify-between gap-4 bg-white transition-all duration-500 ease-out cursor-pointer min-h-[clamp(350px,50dvh,495px)] ${
+                      isSpotlight
+                        ? `${p.activeBorder} shadow-[0_20px_44px_rgba(15,23,42,0.09)] -translate-y-1`
+                        : 'border-[#e2e8f0] shadow-[0_6px_18px_rgba(15,23,42,0.03)] hover:border-slate-300'
                     }`}
                   >
-                    <div
-                      className={`font-mono-tabular text-xs font-semibold mb-2 ${
-                        active ? 'text-[#8AB4F8]' : 'text-[#1A73E8]'
-                      }`}
-                    >
-                      0{idx + 1}
+                    <div className="w-full space-y-4">
+                      <div className="h-[clamp(150px,23dvh,235px)] w-full rounded-2xl overflow-hidden">
+                        <KeynoteImage
+                          src={p.image}
+                          alt={p.imageAlt}
+                          className="w-full h-full"
+                          priority
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-3 px-1">
+                        <span
+                          className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center font-display text-lg font-extrabold transition-colors duration-300 ${
+                            isSpotlight ? `${p.topBar} text-white` : `${p.softBg} ${p.textAccent}`
+                          }`}
+                        >
+                          {p.letter}
+                        </span>
+                        <div className="min-w-0">
+                          <h2 className="type-card-title text-[#202124] leading-tight">
+                            {p.title}
+                          </h2>
+                          <div className="text-sm font-semibold text-[#5F6368] leading-snug mt-0.5">
+                            {p.titleNp}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <h2
-                      className={`type-card-title ${
-                        active ? 'text-white' : 'text-[#202124]'
-                      }`}
-                    >
-                      {skill.title}
-                    </h2>
-                    <p
-                      className={`mt-2 leading-[1.55] text-sm md:text-base ${
-                        active ? 'text-slate-300' : 'text-[#5F6368]'
-                      }`}
-                    >
-                      {skill.detail}
-                    </p>
+
+                    <div className="px-1 pb-1 space-y-2 w-full">
+                      <p className="text-[13px] md:text-sm text-[#5F6368] leading-[1.45]">
+                        {p.example}
+                      </p>
+                      <p className="text-[13px] md:text-sm font-medium text-[#202124] leading-[1.5]">
+                        {p.exampleNp}
+                      </p>
+                    </div>
                   </button>
                 </StaggerItem>
               );
@@ -638,134 +580,102 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 6 — STEAM IN EVERYDAY LIFE
-  if (slide.id === 6) {
-    const items = [
-      { title: 'Smartphones', desc: 'Touch sensors, lithium chemistry, GPS geometry, and clean UI.' },
-      { title: 'Cricket', desc: 'Ball aerodynamics, Hawk-Eye 3D trajectories, and strike analytics.' },
-      { title: 'Agriculture', desc: 'Soil moisture probes, drip valves, and weather forecasting.' },
-      { title: 'Buildings', desc: 'Seismic trusses, load math, and sustainable architecture.' },
-      { title: 'Healthcare', desc: 'Medical imaging, diagnostics, and smart patient monitors.' },
-      { title: 'Transportation', desc: 'Electric drivetrains, traffic routing, and braking physics.' },
+  // SLIDE 4 — WHY IS STEAM IMPORTANT? (VISUAL PHOTO CARDS & SHORT EXPLANATIONS)
+  if (slide.id === 4) {
+    const skills = [
+      {
+        title: 'Critical Thinking',
+        detail: 'Ask why and test with real evidence.',
+        image: KEYNOTE_IMAGES.steamScience,
+        alt: 'Science experiment and optical prism inquiry',
+        accent: 'text-[#059669]',
+      },
+      {
+        title: 'Creativity',
+        detail: 'Imagine original ideas beyond textbooks.',
+        image: KEYNOTE_IMAGES.steamArts,
+        alt: 'Creative studio design and artistic expression',
+        accent: 'text-[#7C3AED]',
+      },
+      {
+        title: 'Teamwork',
+        detail: 'Build together across different strengths.',
+        image: KEYNOTE_IMAGES.openingRobotics,
+        alt: 'Students collaborating on robotics and laptop coding',
+        accent: 'text-[#1A73E8]',
+      },
+      {
+        title: 'Communication',
+        detail: 'Share complex ideas clearly with others.',
+        image: KEYNOTE_IMAGES.designStudio,
+        alt: 'Students discussing sketches and UI prototypes',
+        accent: 'text-[#0284C7]',
+      },
+      {
+        title: 'Problem-Solving',
+        detail: 'Turn challenges into working designs.',
+        image: KEYNOTE_IMAGES.steamEng,
+        alt: 'Engineering gears and bridge prototype construction',
+        accent: 'text-[#D97706]',
+      },
+      {
+        title: 'Innovation',
+        detail: 'Create tools that shape the future.',
+        image: KEYNOTE_IMAGES.closingBuilders,
+        alt: 'Students testing a solar rover prototype outdoors',
+        accent: 'text-[#1A73E8]',
+      },
     ];
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
-          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
-            <h1 className="type-title text-[#202124] mb-5">
-              <WordReveal text="STEAM Is Everywhere." delay={0.1} />
+        <div className="max-w-[1620px] w-full mx-auto flex flex-col justify-center gap-5 lg:gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text="Why Is STEAM Important?" delay={0.1} />
             </h1>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-              {items.map((item, idx) => (
-                <StaggerItem
-                  key={item.title}
-                  delay={0.2 + idx * 0.12}
-                  className="pt-3.5 border-t border-[#DADCE0]"
-                >
-                  <h2 className="type-card-title text-[#202124]">
-                    {item.title}
-                  </h2>
-                  <p className="type-body mt-1">
-                    {item.desc}
-                  </p>
-                </StaggerItem>
-              ))}
-            </div>
+            <StaggerItem delay={0.22}>
+              <p className="type-lead text-[#5F6368]">
+                Six skills for a fast-changing world.
+              </p>
+            </StaggerItem>
           </div>
 
-          <StaggerItem delay={0.3} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
-            <div className="relative w-full h-full min-h-[320px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.smartAgriculture}
-                alt="Precision agricultural sensor station in green valley terraces"
-                className="w-full h-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6">
-                <p className="text-sm md:text-base text-white/95 max-w-lg leading-relaxed">
-                  From pocket smartphones to precision farming and cricket analytics, every modern system blends all five STEAM pillars.
-                </p>
-              </div>
-            </div>
-          </StaggerItem>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 7 — STEAM IN NEPAL
-  if (slide.id === 7) {
-    const nepalTopics = [
-      { icon: Droplets, title: 'Smart Irrigation', desc: 'Soil-moisture pumps conserving water across Terai farms.' },
-      { icon: Waves, title: 'Hydropower', desc: 'Clean turbine engineering harnessing Himalayan rivers.' },
-      { icon: Sun, title: 'Solar Energy', desc: 'Reliable microgrids powering rural schools and clinics.' },
-      { icon: ShieldAlert, title: 'Flood Warning', desc: 'Ultrasonic river sensors sending early alerts in Kailali.' },
-      { icon: Sparkles, title: 'Water Purification', desc: 'Affordable biosand & UV filters for safe drinking water.' },
-      { icon: Cpu, title: 'Digital Education', desc: 'Interactive offline & online learning tools across Nepal.' },
-    ];
-
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
-          <div className="lg:col-span-7 min-h-0 flex flex-col justify-center gap-3.5">
-            <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1 p-1 rounded-lg bg-[#F8F9FA] border border-[#DADCE0]">
-                <button
-                  type="button"
-                  onClick={() => setNepalScene('hydro')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                    nepalScene === 'hydro'
-                      ? 'bg-white text-[#202124] shadow-sm'
-                      : 'text-[#5F6368] hover:text-[#202124]'
-                  }`}
-                >
-                  Hydropower &amp; Solar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNepalScene('agri')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                    nepalScene === 'agri'
-                      ? 'bg-white text-[#202124] shadow-sm'
-                      : 'text-[#5F6368] hover:text-[#202124]'
-                  }`}
-                >
-                  Smart Farming
-                </button>
-              </div>
-            </div>
-            <div className="relative w-full h-full min-h-[300px] max-h-[70dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={nepalScene === 'hydro' ? KEYNOTE_IMAGES.nepalHydropower : KEYNOTE_IMAGES.smartAgriculture}
-                alt="Clean energy and smart agriculture engineering in Nepal"
-                className="w-full h-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex items-end p-6">
-                <h1 className="font-display font-extrabold tracking-tight text-[clamp(1.75rem,3.3vw,3rem)] text-white leading-tight">
-                  STEAM Solving Real Challenges in Nepal
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 flex flex-col justify-center gap-3.5 min-h-0">
-            {nepalTopics.map((topic, idx) => {
-              const Icon = topic.icon;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+            {skills.map((skill, idx) => {
+              const active = selectedSkillIdx === idx;
               return (
-                <StaggerItem
-                  key={topic.title}
-                  delay={0.18 + idx * 0.12}
-                  className="flex items-start gap-3.5 pt-3 border-t border-[#DADCE0] first:border-t-0 first:pt-0"
-                >
-                  <Icon className="w-5 h-5 text-[#1A73E8] shrink-0 mt-1" />
-                  <div>
-                    <h2 className="type-card-title text-[#202124]">
-                      {topic.title}
-                    </h2>
-                    <p className="type-body mt-0.5">
-                      {topic.desc}
-                    </p>
-                  </div>
+                <StaggerItem key={skill.title} delay={0.14 + idx * 0.08} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkillIdx(idx)}
+                    className={`w-full text-left rounded-2xl bg-white p-3.5 md:p-4 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3.5 ${
+                      active
+                        ? 'border border-[#1A73E8] shadow-[0_14px_30px_rgba(26,115,232,0.1)] -translate-y-0.5'
+                        : 'border border-[#e2e8f0] hover:border-slate-300 shadow-[0_6px_18px_rgba(15,23,42,0.04)]'
+                    }`}
+                  >
+                    <div className="h-[clamp(135px,22dvh,225px)] w-full rounded-xl overflow-hidden bg-[#F8F9FA]">
+                      <KeynoteImage
+                        src={skill.image}
+                        alt={skill.alt}
+                        className="w-full h-full rounded-xl"
+                        imgClassName="rounded-xl"
+                      />
+                    </div>
+                    <div className="px-1 pb-0.5">
+                      <h2
+                        className={`font-display font-bold text-lg md:text-xl leading-tight ${
+                          active ? skill.accent : 'text-[#202124]'
+                        }`}
+                      >
+                        {skill.title}
+                      </h2>
+                      <p className="text-sm md:text-[15px] text-[#5F6368] mt-1 leading-snug">
+                        {skill.detail}
+                      </p>
+                    </div>
+                  </button>
                 </StaggerItem>
               );
             })}
@@ -775,51 +685,297 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 8 — WHAT IS PROGRAMMING?
-  if (slide.id === 8) {
-    const flow = ['IDEA', 'INSTRUCTIONS', 'CODE', 'COMPUTER ACTION', 'RESULT'];
-    const isFloodAlert = waterLevel > 2.5;
+  // SLIDE 5 — STEAM IN EVERYDAY LIFE
+  if (slide.id === 5) {
+    const items = [
+      {
+        title: 'Smartphones',
+        desc: 'Touch sensors, lithium chemistry, GPS geometry, and clean UI.',
+        image: KEYNOTE_IMAGES.platformAppleCinema,
+        alt: 'Modern smartphone and laptop computing hardware',
+      },
+      {
+        title: 'Cricket',
+        desc: 'Ball aerodynamics, Hawk-Eye 3D trajectories, and strike analytics.',
+        image: KEYNOTE_IMAGES.topicCricket,
+        alt: 'Cricket match with broadcast camera tracking ball trajectory',
+      },
+      {
+        title: 'Agriculture',
+        desc: 'Soil moisture probes, drip valves, and weather forecasting.',
+        image: KEYNOTE_IMAGES.smartAgriculture,
+        alt: 'Precision agricultural sensor station in green valley terraces',
+      },
+      {
+        title: 'Buildings',
+        desc: 'Seismic trusses, load math, and sustainable architecture.',
+        image: KEYNOTE_IMAGES.topicBuilding,
+        alt: 'Seismic-engineered steel truss bridge and glass civic architecture',
+      },
+      {
+        title: 'Healthcare',
+        desc: 'Medical imaging, diagnostics, and smart patient monitors.',
+        image: KEYNOTE_IMAGES.topicHealthcare,
+        alt: 'Digital medical imaging diagnostics tablet and clinical stethoscope',
+      },
+      {
+        title: 'Transportation',
+        desc: 'Electric drivetrains, traffic routing, and braking physics.',
+        image: KEYNOTE_IMAGES.topicTransport,
+        alt: 'Electric vehicle charging at an urban clean transit station',
+      },
+    ];
+    const activeItem = items[slide5Idx] ?? items[0];
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto space-y-7">
-          <div>
+        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
+          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
+            <h1 className="type-title text-[#202124] mb-5">
+              <WordReveal text="STEAM Is Everywhere." delay={0.1} />
+            </h1>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+              {items.map((item, idx) => {
+                const isActive = slide5Idx === idx;
+                return (
+                  <StaggerItem key={item.title} delay={0.16 + idx * 0.08}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSlide5Idx(idx)}
+                      onFocus={() => setSlide5Idx(idx)}
+                      onClick={() => setSlide5Idx(idx)}
+                      className={`w-full text-left pt-3.5 pb-1 border-t transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'border-[#1A73E8]' : 'border-[#DADCE0] hover:border-slate-400'
+                      }`}
+                    >
+                      <h2
+                        className={`type-card-title transition-colors ${
+                          isActive ? 'text-[#1A73E8]' : 'text-[#202124]'
+                        }`}
+                      >
+                        {item.title}
+                      </h2>
+                      <p className="type-body mt-1">{item.desc}</p>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+            </div>
+          </div>
+
+          <StaggerItem delay={0.3} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
+            <div className="relative w-full h-full min-h-[340px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeItem.image}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeItem.image}
+                    alt={activeItem.alt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6 pointer-events-none">
+                <p className="text-sm md:text-base text-white/95 max-w-lg leading-relaxed">
+                  <span className="font-bold">{activeItem.title}:</span> {activeItem.desc}
+                </p>
+              </div>
+            </div>
+          </StaggerItem>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 6 — STEAM IN NEPAL
+  if (slide.id === 6) {
+    const nepalTopics = [
+      {
+        icon: Droplets,
+        title: 'Smart Irrigation',
+        desc: 'Soil-moisture pumps conserving water across Terai farms.',
+        image: KEYNOTE_IMAGES.smartAgriculture,
+        alt: 'Smart agricultural irrigation and soil sensor station in lush green hills',
+      },
+      {
+        icon: Waves,
+        title: 'Hydropower',
+        desc: 'Clean turbine engineering harnessing Himalayan rivers.',
+        image: KEYNOTE_IMAGES.nepalHydropower,
+        alt: 'Hydroelectric dam and clean energy generation in Himalayan valleys',
+      },
+      {
+        icon: Sun,
+        title: 'Solar Energy',
+        desc: 'Reliable microgrids powering rural schools and clinics.',
+        image: KEYNOTE_IMAGES.closingBuilders,
+        alt: 'Students testing clean solar engineering against Himalayan mountains',
+      },
+      {
+        icon: ShieldAlert,
+        title: 'Flood Warning',
+        desc: 'Ultrasonic river sensors sending early alerts in Kailali.',
+        image: KEYNOTE_IMAGES.arduinoLab,
+        alt: 'Ultrasonic distance sensor and microcontroller flood alert circuit',
+      },
+      {
+        icon: Sparkles,
+        title: 'Water Purification',
+        desc: 'Affordable biosand & UV filters for safe drinking water.',
+        image: KEYNOTE_IMAGES.topicWaterFilter,
+        alt: 'Multi-layer sand, charcoal, and pebble water purification science lab',
+      },
+      {
+        icon: Cpu,
+        title: 'Digital Education',
+        desc: 'Interactive offline & online learning tools across Nepal.',
+        image: KEYNOTE_IMAGES.steamTech,
+        alt: 'Student laptops, coding displays, and digital classroom tools',
+      },
+    ];
+    const activeNepalTopic = nepalTopics[slide6Idx] ?? nepalTopics[0];
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
+          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
+            <h1 className="type-title text-[#202124] mb-5">
+              <WordReveal text="STEAM Solving Real Challenges in Nepal" delay={0.1} />
+            </h1>
+            <div className="space-y-2.5">
+              {nepalTopics.map((topic, idx) => {
+                const Icon = topic.icon;
+                const isActive = slide6Idx === idx;
+                return (
+                  <StaggerItem key={topic.title} delay={0.14 + idx * 0.08}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSlide6Idx(idx)}
+                      onFocus={() => setSlide6Idx(idx)}
+                      onClick={() => setSlide6Idx(idx)}
+                      className={`w-full text-left flex items-start gap-3.5 pt-3 pb-1 border-t first:border-t-0 first:pt-0 transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'border-[#1A73E8]' : 'border-[#DADCE0] hover:border-slate-400'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-5 h-5 shrink-0 mt-1 transition-colors ${
+                          isActive ? 'text-[#1A73E8]' : 'text-[#5F6368]'
+                        }`}
+                      />
+                      <div>
+                        <h2
+                          className={`type-card-title transition-colors ${
+                            isActive ? 'text-[#1A73E8]' : 'text-[#202124]'
+                          }`}
+                        >
+                          {topic.title}
+                        </h2>
+                        <p className="type-body mt-0.5">{topic.desc}</p>
+                      </div>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+            </div>
+          </div>
+
+          <StaggerItem delay={0.28} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
+            <div className="relative w-full h-full min-h-[340px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeNepalTopic.image}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeNepalTopic.image}
+                    alt={activeNepalTopic.alt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex items-end p-6 pointer-events-none">
+                <p className="text-sm md:text-base text-white/95 max-w-lg leading-relaxed">
+                  <span className="font-bold">{activeNepalTopic.title}:</span> {activeNepalTopic.desc}
+                </p>
+              </div>
+            </div>
+          </StaggerItem>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 7 — WHAT IS PROGRAMMING? (SIMPLE DEFINITION & CODE LANGUAGE)
+  if (slide.id === 7) {
+    const flow = [
+      { title: 'Idea', sub: 'Find a problem' },
+      { title: 'Steps', sub: 'Plan the order' },
+      { title: 'Code', sub: 'Write in a language' },
+      { title: 'Run', sub: 'Computer executes' },
+      { title: 'Result', sub: 'Real action' },
+    ];
+    const isFloodAlert = waterLevel > 2.5;
+    const langMeta = {
+      python: { label: 'Python', badge: 'Beginner Friendly' },
+      javascript: { label: 'JavaScript', badge: 'Web Language' },
+      cpp: { label: 'C++', badge: 'Arduino & Robotics' },
+    }[codeLang];
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1560px] w-full mx-auto flex flex-col justify-center gap-6 lg:gap-8">
+          <div className="space-y-2.5">
             <h1 className="type-display text-[#202124]">
               <WordReveal text="What Is Programming?" delay={0.1} />
             </h1>
-            <StaggerItem delay={0.3}>
-              <p className="type-lead mt-2.5 max-w-2xl">
-                Turning a clear human idea into unambiguous instructions a machine executes reliably.
+            <StaggerItem delay={0.24} yOffset={8}>
+              <p className="type-lead max-w-3xl text-[#3C4043]">
+                Giving clear, step-by-step instructions to a computer so it can solve a problem.
               </p>
             </StaggerItem>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5 lg:gap-4 items-stretch">
             {flow.map((step, idx) => (
               <StaggerItem
-                key={step}
-                delay={0.22 + idx * 0.16}
-                className="relative p-5 rounded-xl bg-[#F8F9FA] border border-[#DADCE0] flex flex-col justify-between"
+                key={step.title}
+                delay={0.16 + idx * 0.08}
+                className="rounded-2xl bg-[#F8F9FA] border border-[#e2e8f0]/80 p-5 md:p-6 min-h-[clamp(115px,16dvh,170px)] flex flex-col justify-between"
               >
-                <span className="font-mono-tabular text-xs font-semibold text-[#1A73E8]">
-                  Step 0{idx + 1}
+                <span className="font-mono-tabular text-xs md:text-sm font-bold text-[#1A73E8]">
+                  0{idx + 1}
                 </span>
-                <div className="font-display font-bold text-base md:text-lg text-[#202124] mt-2 flex items-center justify-between tracking-tight">
-                  <span>{step}</span>
-                  {idx < flow.length - 1 && (
-                    <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
-                  )}
+                <div className="mt-3">
+                  <div className="font-display font-bold text-lg md:text-xl text-[#202124] flex items-center justify-between">
+                    <span>{step.title}</span>
+                    {idx < flow.length - 1 && (
+                      <ArrowRight className="w-4 h-4 text-slate-400 hidden sm:block" />
+                    )}
+                  </div>
+                  <p className="text-xs md:text-sm text-[#5F6368] mt-1">{step.sub}</p>
                 </div>
               </StaggerItem>
             ))}
           </div>
 
-          <StaggerItem delay={0.85}>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 p-6 rounded-2xl bg-[#F8F9FA] border border-[#DADCE0] items-center">
-              <div className="md:col-span-5 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#202124]">
-                  <label htmlFor="river-slider">Test River Sensor Level (meters)</label>
-                  <span className="font-mono-tabular text-[#1A73E8] font-bold">
+          <StaggerItem delay={0.55}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 md:p-8 min-h-[clamp(210px,29dvh,290px)] rounded-3xl bg-white border border-[#e2e8f0] shadow-[0_14px_36px_rgba(15,23,42,0.06)] items-center">
+              <div className="lg:col-span-4 space-y-3.5">
+                <div className="flex items-baseline justify-between text-sm md:text-base font-semibold text-[#202124]">
+                  <label htmlFor="river-slider">River Water Level</label>
+                  <span className="font-mono-tabular text-xl md:text-2xl text-[#1A73E8] font-bold">
                     {waterLevel.toFixed(1)} m
                   </span>
                 </div>
@@ -833,39 +989,92 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
                   onChange={(e) => setWaterLevel(parseFloat(e.target.value))}
                   className="w-full accent-[#1A73E8] cursor-pointer"
                 />
-                <p className="text-xs text-[#5F6368]">
-                  Drag slider above 2.5m to see how code reacts automatically.
-                </p>
-              </div>
-
-              <div className="md:col-span-4 font-mono-tabular text-xs md:text-sm bg-[#202124] rounded-xl p-4 text-slate-100 leading-relaxed">
-                <div>
-                  <span className="text-sky-400">if</span> (waterLevel &gt;{' '}
-                  <span className="text-amber-300">2.5</span>) {'{'}
+                <div className="flex items-center justify-between text-xs text-[#5F6368]">
+                  <span>0.5 m</span>
+                  <span>Threshold: 2.5 m</span>
+                  <span>4.0 m</span>
                 </div>
-                <div className="pl-4 text-emerald-300">triggerSirenAndSMS();</div>
-                <div>{'}'}</div>
               </div>
 
-              <div className="md:col-span-3">
+              <div className="lg:col-span-5 rounded-2xl bg-[#111827] p-5 md:p-6 text-slate-100 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-800/90">
+                    {(['python', 'javascript', 'cpp'] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setCodeLang(lang)}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          codeLang === lang
+                            ? 'bg-[#1A73E8] text-white'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {lang === 'python' ? 'Python' : lang === 'javascript' ? 'JavaScript' : 'C++'}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium text-sky-300">
+                    {langMeta.label} · {langMeta.badge}
+                  </span>
+                </div>
+
+                <div className="font-mono-tabular text-sm md:text-base leading-relaxed">
+                  {codeLang === 'python' && (
+                    <>
+                      <div>
+                        <span className="text-sky-400">if</span> water_level &gt;{' '}
+                        <span className="text-amber-300">2.5</span>:
+                      </div>
+                      <div className="pl-5 text-emerald-300">send_flood_alert()</div>
+                    </>
+                  )}
+                  {codeLang === 'javascript' && (
+                    <>
+                      <div>
+                        <span className="text-sky-400">if</span> (waterLevel &gt;{' '}
+                        <span className="text-amber-300">2.5</span>) {'{'}
+                      </div>
+                      <div className="pl-5 text-emerald-300">sendFloodAlert();</div>
+                      <div>{'}'}</div>
+                    </>
+                  )}
+                  {codeLang === 'cpp' && (
+                    <>
+                      <div>
+                        <span className="text-sky-400">if</span> (waterLevel &gt;{' '}
+                        <span className="text-amber-300">2.5</span>) {'{'}
+                      </div>
+                      <div className="pl-5 text-emerald-300">sendFloodAlert();</div>
+                      <div>{'}'}</div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-3">
                 {isFloodAlert ? (
-                  <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 flex items-center gap-3">
-                    <ShieldAlert className="w-6 h-6 text-red-600 shrink-0" />
+                  <div className="p-5 rounded-2xl bg-red-50 text-red-900 flex items-center gap-3.5">
+                    <ShieldAlert className="w-7 h-7 text-red-600 shrink-0" />
                     <div>
-                      <div className="text-xs font-bold uppercase tracking-wider text-red-700">
+                      <div className="text-xs md:text-sm font-bold uppercase tracking-wider text-red-700">
                         Alert Active
                       </div>
-                      <div className="text-xs mt-0.5 text-red-800">SMS &amp; Siren Triggered</div>
+                      <div className="text-xs md:text-sm mt-0.5 text-red-800">
+                        Siren &amp; SMS Sent
+                      </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
+                  <div className="p-5 rounded-2xl bg-emerald-50 text-emerald-900 flex items-center gap-3.5">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0" />
                     <div>
-                      <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                        Normal Level
+                      <div className="text-xs md:text-sm font-bold uppercase tracking-wider text-emerald-700">
+                        Safe Level
                       </div>
-                      <div className="text-xs mt-0.5 text-emerald-800">Monitoring Silently</div>
+                      <div className="text-xs md:text-sm mt-0.5 text-emerald-800">
+                        Monitoring River
+                      </div>
                     </div>
                   </div>
                 )}
@@ -877,56 +1086,208 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 9 — PROGRAMMING LEARNING PATH
-  if (slide.id === 9) {
-    const tiers = [
-      {
-        grade: 'Grades 6–7',
-        focus: 'Scratch & Block Coding',
-        detail: 'Build visual logic with loops, conditions, animations, and interactive stories without syntax errors.',
-        outcome: 'First interactive quiz game & science animation.',
+  // SLIDES 8, 9, 10, 11, 12 — REAL-WORLD PLATFORMS & TECH STACKS (2 PLATFORMS PER SLIDE)
+  if (slide.id >= 8 && slide.id <= 12) {
+    type PlatformCard = {
+      brand: CompanyBrandId;
+      name: string;
+      tagline: string;
+      frontend: string;
+      backendDb: string;
+      stageBg: string;
+      textAccent: string;
+    };
+
+    const platformSlides: Record<
+      number,
+      { heading: string; subtitle: string; platforms: [PlatformCard, PlatformCard] }
+    > = {
+      8: {
+        heading: 'Platforms You Use Every Day',
+        subtitle: 'Google & YouTube',
+        platforms: [
+          {
+            brand: 'google',
+            name: 'Google',
+            tagline: 'Search Engine & Cloud',
+            frontend: 'HTML, CSS, JS, TypeScript, Angular',
+            backendDb: 'C++, Go, Python · Bigtable & Spanner',
+            stageBg: 'bg-blue-50/70',
+            textAccent: 'text-[#1A73E8]',
+          },
+          {
+            brand: 'youtube',
+            name: 'YouTube',
+            tagline: 'Global Video Streaming',
+            frontend: 'HTML5, CSS, TypeScript, Lit',
+            backendDb: 'Python, C++, Go · Vitess (MySQL)',
+            stageBg: 'bg-rose-50/70',
+            textAccent: 'text-[#E11D48]',
+          },
+        ],
       },
-      {
-        grade: 'Grades 8–9',
-        focus: 'HTML, CSS, JavaScript & Basic Electronics',
-        detail: 'Design real responsive web pages, program browser interactivity, and wire LEDs & sensors on breadboards.',
-        outcome: 'Personal portfolio website & smart LED circuit.',
+      9: {
+        heading: 'Social Networks & Feeds',
+        subtitle: 'Facebook & Instagram',
+        platforms: [
+          {
+            brand: 'facebook',
+            name: 'Facebook',
+            tagline: 'Social Community Platform',
+            frontend: 'JavaScript, React, React Native',
+            backendDb: 'Hack, C++, Python · MySQL & RocksDB',
+            stageBg: 'bg-blue-50/70',
+            textAccent: 'text-[#1877F2]',
+          },
+          {
+            brand: 'instagram',
+            name: 'Instagram',
+            tagline: 'Photo & Reels Sharing',
+            frontend: 'React Native, Swift, Kotlin',
+            backendDb: 'Python (Django) · PostgreSQL & Cassandra',
+            stageBg: 'bg-fuchsia-50/70',
+            textAccent: 'text-[#C026D3]',
+          },
+        ],
       },
-      {
-        grade: 'Grades 10–12',
-        focus: 'Python, C/C++, Web Dev, Robotics & AI',
-        detail: 'Write algorithms, program Arduino/ESP32 microcontrollers, build full web apps, and explore machine learning.',
-        outcome: 'Autonomous rover, IoT monitor, or AI study assistant.',
+      10: {
+        heading: 'Careers & Messaging',
+        subtitle: 'LinkedIn & WhatsApp',
+        platforms: [
+          {
+            brand: 'linkedin',
+            name: 'LinkedIn',
+            tagline: 'Professional Network',
+            frontend: 'HTML, CSS, TypeScript, Ember.js, React',
+            backendDb: 'Java, Python, Kafka · PostgreSQL & Espresso',
+            stageBg: 'bg-sky-50/70',
+            textAccent: 'text-[#0A66C2]',
+          },
+          {
+            brand: 'whatsapp',
+            name: 'WhatsApp',
+            tagline: 'Instant Encrypted Messaging',
+            frontend: 'Swift, Kotlin, React, Electron',
+            backendDb: 'Erlang, C++ · Mnesia & SQLite',
+            stageBg: 'bg-emerald-50/70',
+            textAccent: 'text-[#16A34A]',
+          },
+        ],
       },
-    ];
+      11: {
+        heading: 'Ecosystems & Streaming',
+        subtitle: 'Apple & Netflix',
+        platforms: [
+          {
+            brand: 'apple',
+            name: 'Apple',
+            tagline: 'iOS, macOS & Web',
+            frontend: 'Swift, SwiftUI, HTML, CSS, JS',
+            backendDb: 'Swift, Java, Go · CloudKit & FoundationDB',
+            stageBg: 'bg-slate-100/80',
+            textAccent: 'text-[#202124]',
+          },
+          {
+            brand: 'netflix',
+            name: 'Netflix',
+            tagline: 'Cloud Cinema Streaming',
+            frontend: 'JavaScript, React, Swift, Kotlin',
+            backendDb: 'Java, Node.js, Python · Cassandra & MySQL',
+            stageBg: 'bg-red-50/70',
+            textAccent: 'text-[#DC2626]',
+          },
+        ],
+      },
+      12: {
+        heading: 'Short Video & Global Shopping',
+        subtitle: 'TikTok & Amazon',
+        platforms: [
+          {
+            brand: 'tiktok',
+            name: 'TikTok',
+            tagline: 'Short-Video Social App',
+            frontend: 'Swift, Kotlin, React, WebGL',
+            backendDb: 'Go, Python, Rust, C++ · Cassandra & ClickHouse',
+            stageBg: 'bg-slate-100/80',
+            textAccent: 'text-[#0F172A]',
+          },
+          {
+            brand: 'amazon',
+            name: 'Amazon',
+            tagline: 'E-Commerce & Cloud',
+            frontend: 'HTML, CSS, JS, TypeScript, React',
+            backendDb: 'Java, Python, C++ · DynamoDB & Aurora (SQL)',
+            stageBg: 'bg-amber-50/75',
+            textAccent: 'text-[#D97706]',
+          },
+        ],
+      },
+    };
+
+    const currentGroup = platformSlides[slide.id];
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto">
-          <h1 className="type-display text-[#202124] mb-9">
-            <WordReveal text="Your Programming Learning Path" delay={0.12} />
-          </h1>
+        <div className="max-w-[1520px] w-full mx-auto space-y-6">
+          <div>
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text={currentGroup.heading} delay={0.1} />
+            </h1>
+            <StaggerItem delay={0.22} yOffset={8}>
+              <p className="type-lead mt-1 text-[#5F6368] leading-[1.45]">
+                {currentGroup.subtitle}
+              </p>
+            </StaggerItem>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {tiers.map((tier, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {currentGroup.platforms.map((p, idx) => (
               <StaggerItem
-                key={tier.grade}
-                delay={0.22 + idx * 0.22}
-                className="p-7 rounded-2xl bg-[#F8F9FA] border border-[#DADCE0] flex flex-col justify-between"
+                key={p.name}
+                delay={0.18 + idx * 0.14}
+                yOffset={16}
+                className="flex"
               >
-                <div>
-                  <div className="font-mono-tabular text-xs font-semibold text-[#1A73E8] mb-2">
-                    Stage 0{idx + 1} · {tier.grade}
+                <div className="w-full rounded-3xl bg-white border border-[#e2e8f0] p-5 md:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-5">
+                  <div
+                    className={`h-[clamp(160px,25dvh,250px)] w-full rounded-2xl ${p.stageBg} flex items-center justify-center`}
+                  >
+                    <div className="w-28 h-28 md:w-32 md:h-32 rounded-3xl bg-white shadow-[0_14px_30px_rgba(15,23,42,0.08)] flex items-center justify-center p-5">
+                      <CompanyBrandLogo brand={p.brand} className="w-full h-full" />
+                    </div>
                   </div>
-                  <h2 className="type-card-title text-[#202124]">
-                    {tier.focus}
-                  </h2>
-                  <p className="type-body mt-3">
-                    {tier.detail}
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-[#DADCE0] text-xs md:text-sm font-semibold text-[#202124]">
-                  Outcome: {tier.outcome}
+
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <CompanyBrandLogo brand={p.brand} className="w-8 h-8 shrink-0" />
+                      <div>
+                        <h2 className="font-display font-extrabold text-2xl md:text-[26px] text-[#202124] leading-tight">
+                          {p.name}
+                        </h2>
+                        <p className="text-sm text-[#5F6368]">{p.tagline}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="rounded-2xl bg-[#F8F9FA] p-4">
+                        <div className={`text-xs font-bold uppercase tracking-wider ${p.textAccent}`}>
+                          Frontend
+                        </div>
+                        <p className="text-sm md:text-[15px] font-semibold text-[#202124] leading-[1.45] mt-1.5">
+                          {p.frontend}
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl bg-[#F8F9FA] p-4">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[#5F6368]">
+                          Backend &amp; Database
+                        </div>
+                        <p className="text-sm md:text-[15px] font-semibold text-[#202124] leading-[1.45] mt-1.5">
+                          {p.backendDb}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </StaggerItem>
             ))}
@@ -936,49 +1297,336 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 10 — WHAT CAN STUDENTS BUILD?
-  if (slide.id === 10) {
-    const creations = [
-      { name: 'Websites', desc: 'School portals, club showcases, and community notices.' },
-      { name: 'Applications', desc: 'Study planners, attendance tools, and flashcards.' },
-      { name: 'Calculators', desc: 'Physics formulas, stoichiometry, and grade trackers.' },
-      { name: 'Games', desc: 'Nepali language puzzles and math arcade challenges.' },
-      { name: 'School Systems', desc: 'Digital library catalogs and science lab inventory.' },
-      { name: 'AI Chatbots', desc: 'Bilingual study helpers answering syllabus questions.' },
+  // SLIDE 13 — 4 AI PLATFORMS (CHATGPT, GEMINI, GROK, COPILOT — SIMPLE LIKE SLIDE 12)
+  if (slide.id === 13) {
+    const aiPlatforms: Array<{
+      brand: CompanyBrandId;
+      name: string;
+      creator: string;
+      languages: string;
+      stageBg: string;
+      accentClass: string;
+    }> = [
+      {
+        brand: 'openai',
+        name: 'ChatGPT',
+        creator: 'OpenAI',
+        languages: 'Python, C++, CUDA · TypeScript & React',
+        stageBg: 'bg-emerald-50/75',
+        accentClass: 'text-[#059669]',
+      },
+      {
+        brand: 'gemini',
+        name: 'Gemini',
+        creator: 'Google',
+        languages: 'Python, JAX, C++ · TypeScript & Angular',
+        stageBg: 'bg-blue-50/75',
+        accentClass: 'text-[#1A73E8]',
+      },
+      {
+        brand: 'grok',
+        name: 'Grok',
+        creator: 'xAI',
+        languages: 'Python, Rust, JAX, C++ · React',
+        stageBg: 'bg-slate-100/85',
+        accentClass: 'text-[#202124]',
+      },
+      {
+        brand: 'copilot',
+        name: 'Copilot',
+        creator: 'Microsoft',
+        languages: 'Python, C#, TypeScript · React',
+        stageBg: 'bg-sky-50/75',
+        accentClass: 'text-[#0284C7]',
+      },
     ];
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
-          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
-            <h1 className="type-title text-[#202124] mb-7">
-              <WordReveal text="What Can Students Build?" delay={0.1} />
+        <div className="max-w-[1560px] w-full mx-auto space-y-6 lg:space-y-7">
+          <div>
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text="AI Platforms We Use Today" delay={0.1} />
             </h1>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-              {creations.map((c, idx) => (
-                <StaggerItem
-                  key={c.name}
-                  delay={0.2 + idx * 0.12}
-                  className="pt-3.5 border-t border-[#DADCE0]"
-                >
-                  <h2 className="type-card-title text-[#202124]">
-                    {c.name}
-                  </h2>
-                  <p className="type-body mt-1">
-                    {c.desc}
-                  </p>
-                </StaggerItem>
-              ))}
-            </div>
           </div>
 
-          <StaggerItem delay={0.32} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
-            <div className="w-full h-full min-h-[320px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.openingRobotics}
-                alt="Students testing software and robotics hardware together"
-                className="w-full h-full"
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+            {aiPlatforms.map((ai, idx) => (
+              <StaggerItem
+                key={ai.name}
+                delay={0.16 + idx * 0.1}
+                yOffset={14}
+                className="flex"
+              >
+                <div className="w-full rounded-3xl bg-white border border-[#e2e8f0] p-6 md:p-7 min-h-[clamp(185px,26dvh,255px)] shadow-[0_10px_30px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-5">
+                  <div className="flex items-center gap-4">
+                    <div
+                      className={`w-16 h-16 md:w-18 md:h-18 rounded-2xl ${ai.stageBg} flex items-center justify-center p-3.5 shrink-0`}
+                    >
+                      <CompanyBrandLogo brand={ai.brand} className="w-full h-full" />
+                    </div>
+                    <div>
+                      <h2 className="font-display font-extrabold text-2xl md:text-[26px] text-[#202124] leading-tight">
+                        {ai.name}
+                      </h2>
+                      <p className="text-sm text-[#5F6368] mt-0.5">AI Platform</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="rounded-2xl bg-[#F8F9FA] p-4">
+                      <div className={`text-xs font-semibold ${ai.accentClass}`}>
+                        Creator Company
+                      </div>
+                      <p className="text-sm md:text-base font-semibold text-[#202124] mt-1">
+                        {ai.creator}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#F8F9FA] p-4">
+                      <div className="text-xs font-semibold text-[#5F6368]">
+                        Programming Used
+                      </div>
+                      <p className="text-sm md:text-base font-semibold text-[#202124] mt-1">
+                        {ai.languages}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </StaggerItem>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 14 — WHY IS THE US SO INNOVATIVE? (NO BG-COLOR ON YC + BIG FOUNDER & CEO IMAGES ON RIGHT)
+  if (slide.id === 14) {
+    const ycAlumni: Array<{
+      id: 'stripe' | 'airbnb' | 'dropbox';
+      brand: CompanyBrandId;
+      name: string;
+      tagline: string;
+      founders: string;
+      ceo: string;
+      portrait: string;
+      portraitAlt: string;
+      accentClass: string;
+    }> = [
+      {
+        id: 'stripe',
+        brand: 'stripe',
+        name: 'Stripe',
+        tagline: 'Global Online Payments',
+        founders: 'Patrick Collison & John Collison',
+        ceo: 'Patrick Collison (CEO)',
+        portrait: KEYNOTE_IMAGES.stripeFounders,
+        portraitAlt: 'Portrait of Patrick Collison and John Collison, founders and CEO of Stripe',
+        accentClass: 'text-[#635BFF]',
+      },
+      {
+        id: 'airbnb',
+        brand: 'airbnb',
+        name: 'Airbnb',
+        tagline: 'Global Travel & Stays',
+        founders: 'Brian Chesky, Joe Gebbia & Nathan Blecharczyk',
+        ceo: 'Brian Chesky (CEO)',
+        portrait: KEYNOTE_IMAGES.airbnbCeo,
+        portraitAlt: 'Portrait of Brian Chesky, Co-Founder and CEO of Airbnb',
+        accentClass: 'text-[#FF5A5F]',
+      },
+      {
+        id: 'dropbox',
+        brand: 'dropbox',
+        name: 'Dropbox',
+        tagline: 'Cloud File Storage',
+        founders: 'Drew Houston & Arash Ferdowsi',
+        ceo: 'Drew Houston (CEO)',
+        portrait: KEYNOTE_IMAGES.dropboxCeo,
+        portraitAlt: 'Portrait of Drew Houston, Co-Founder and CEO of Dropbox',
+        accentClass: 'text-[#0061FF]',
+      },
+    ];
+
+    const activeCompany = ycAlumni.find((item) => item.id === selectedYcCompany) ?? null;
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text="Why Is the US So Innovative?" delay={0.08} />
+            </h1>
+
+            <StaggerItem delay={0.2} yOffset={10}>
+              <button
+                type="button"
+                onClick={() => setSelectedYcCompany(null)}
+                className={`w-full text-left p-5 md:p-6 rounded-3xl bg-white border transition-all flex items-center gap-4 cursor-pointer ${
+                  activeCompany === null
+                    ? 'border-[#F26522] shadow-[0_12px_30px_rgba(15,23,42,0.06)]'
+                    : 'border-[#e2e8f0] hover:border-slate-300 shadow-[0_6px_18px_rgba(15,23,42,0.03)]'
+                }`}
+              >
+                <CompanyBrandLogo brand="ycombinator" className="w-12 h-12 shrink-0" />
+                <div>
+                  <h2 className="font-display font-bold text-xl text-[#202124]">
+                    Y Combinator (YC)
+                  </h2>
+                  <p className="text-sm md:text-[15px] text-[#5F6368] mt-1 leading-[1.5]">
+                    Startup accelerator in San Francisco giving young founders seed funding and 3-month mentorship.
+                  </p>
+                </div>
+              </button>
+            </StaggerItem>
+
+            <StaggerItem delay={0.32} yOffset={10}>
+              <div>
+                <div className="text-xs font-semibold text-[#5F6368] mb-2.5">
+                  Launched at Y Combinator · Click a company
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  {ycAlumni.map((item) => {
+                    const isSelected = selectedYcCompany === item.id;
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        onClick={() =>
+                          setSelectedYcCompany((prev) => (prev === item.id ? null : item.id))
+                        }
+                        className={`rounded-2xl bg-white border px-3.5 py-3.5 flex items-center gap-2.5 transition-all cursor-pointer text-left ${
+                          isSelected
+                            ? 'border-[#1A73E8] shadow-[0_10px_24px_rgba(26,115,232,0.12)] -translate-y-0.5'
+                            : 'border-[#e2e8f0] hover:border-slate-300 shadow-[0_4px_12px_rgba(15,23,42,0.03)]'
+                        }`}
+                      >
+                        <CompanyBrandLogo brand={item.brand} className="w-8 h-8 shrink-0" />
+                        <span className="font-display font-bold text-sm md:text-base text-[#202124] truncate">
+                          {item.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </StaggerItem>
+          </div>
+
+          <StaggerItem delay={0.26} className="lg:col-span-6">
+            <div className="rounded-3xl bg-white border border-[#e2e8f0] p-5 md:p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                {activeCompany ? (
+                  <motion.div
+                    key={activeCompany.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div className="h-[clamp(235px,43dvh,430px)] w-full rounded-2xl overflow-hidden bg-white">
+                      <KeynoteImage
+                        src={activeCompany.portrait}
+                        alt={activeCompany.portraitAlt}
+                        className="w-full h-full rounded-2xl"
+                        imgClassName="object-top rounded-2xl"
+                        priority
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 pt-1">
+                      <div className="flex items-center gap-3.5">
+                        <CompanyBrandLogo brand={activeCompany.brand} className="w-10 h-10 shrink-0" />
+                        <div>
+                          <h2 className="font-display font-extrabold text-2xl text-[#202124] leading-tight">
+                            {activeCompany.name}
+                          </h2>
+                          <p className={`text-sm font-semibold ${activeCompany.accentClass}`}>
+                            {activeCompany.tagline}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedYcCompany(null)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#e2e8f0] hover:border-slate-300 text-xs font-semibold text-[#5F6368] hover:text-[#202124] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>YC Leaders</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-3.5">
+                        <div className="text-xs font-semibold text-[#5F6368]">Founders</div>
+                        <div className="text-sm md:text-base font-bold text-[#202124] mt-0.5 leading-snug">
+                          {activeCompany.founders}
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-3.5">
+                        <div className="text-xs font-semibold text-[#5F6368]">CEO</div>
+                        <div className="text-sm md:text-base font-bold text-[#202124] mt-0.5 leading-snug">
+                          {activeCompany.ceo}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="yc-leaders"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div className="h-[clamp(235px,43dvh,430px)] w-full rounded-2xl overflow-hidden bg-white">
+                      <KeynoteImage
+                        src={KEYNOTE_IMAGES.ycFoundersCeo}
+                        alt={slide.imageAlt || 'Y Combinator Co-Founder Paul Graham and CEO Garry Tan'}
+                        className="w-full h-full rounded-2xl"
+                        imgClassName="object-top rounded-2xl"
+                        priority
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div className="flex items-center gap-3">
+                        <CompanyBrandLogo brand="ycombinator" className="w-10 h-10 shrink-0" />
+                        <div>
+                          <div className="font-display font-bold text-lg md:text-xl text-[#202124]">
+                            Y Combinator
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs md:text-sm text-[#5F6368]">
+                            <MapPin className="w-3.5 h-3.5 text-[#F26522] shrink-0" />
+                            <span>San Francisco, California, USA</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-3.5">
+                        <div className="text-xs font-semibold text-[#5F6368]">Co-Founder</div>
+                        <div className="text-sm md:text-base font-bold text-[#202124] mt-0.5 leading-snug">
+                          Paul Graham
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-[#e2e8f0] bg-white p-3.5">
+                        <div className="text-xs font-semibold text-[#5F6368]">President &amp; CEO</div>
+                        <div className="text-sm md:text-base font-bold text-[#202124] mt-0.5 leading-snug">
+                          Garry Tan
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </StaggerItem>
         </div>
@@ -986,47 +1634,289 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 11 — ROBOTICS AND ELECTRONICS
-  if (slide.id === 11) {
-    const hardware = [
-      { part: 'Sensors', desc: 'Ultrasonic eyes, moisture probes, infrared & temperature detectors.' },
-      { part: 'Microcontrollers & Arduino', desc: 'Compact programmable brains reading signals in milliseconds.' },
-      { part: 'Motors & Actuators', desc: 'Precision servos and DC motors turning code into physical movement.' },
-      { part: 'Obstacle-Avoiding Robots', desc: 'Autonomous rovers measuring distance and steering safely.' },
-      { part: 'Smart Dustbins', desc: 'Touchless automated lids triggered cleanly by hand proximity.' },
+  // SLIDE 15 — INNOVATION OUTCOMES: OPENAI & NVIDIA (SIMPLE, POST & SHORT EXPLANATION)
+  if (slide.id === 15) {
+    const outcomes: Array<{
+      brand: CompanyBrandId;
+      company: string;
+      founder: string;
+      post: string;
+      portrait: string;
+      portraitAlt: string;
+      summary: string;
+      postClass: string;
+    }> = [
+      {
+        brand: 'openai',
+        company: 'OpenAI',
+        founder: 'Sam Altman',
+        post: 'CEO · OpenAI',
+        portrait: KEYNOTE_IMAGES.openaiFounder,
+        portraitAlt: 'Portrait of Sam Altman, CEO of OpenAI',
+        summary: 'Created ChatGPT and frontier AI tools used around the world.',
+        postClass: 'text-[#059669]',
+      },
+      {
+        brand: 'nvidia',
+        company: 'NVIDIA',
+        founder: 'Jensen Huang',
+        post: 'Co-Founder & CEO · NVIDIA',
+        portrait: KEYNOTE_IMAGES.nvidiaFounder,
+        portraitAlt: 'Portrait of Jensen Huang, Co-Founder and CEO of NVIDIA, holding a silicon wafer',
+        summary: 'Built AI GPUs and chips powering modern AI and robotics.',
+        postClass: 'text-[#4D7C0F]',
+      },
     ];
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1520px] w-full mx-auto space-y-6">
+          <div>
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text="Innovation Outcomes" delay={0.1} />
+            </h1>
+            <StaggerItem delay={0.2} yOffset={8}>
+              <p className="type-lead mt-1 text-[#5F6368]">
+                OpenAI &amp; NVIDIA
+              </p>
+            </StaggerItem>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {outcomes.map((item, idx) => (
+              <StaggerItem
+                key={item.company}
+                delay={0.18 + idx * 0.14}
+                yOffset={16}
+                className="flex"
+              >
+                <div className="w-full rounded-3xl bg-white border border-[#e2e8f0] p-5 md:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.05)] flex flex-col gap-4">
+                  <div className="h-[clamp(220px,38dvh,390px)] w-full rounded-2xl overflow-hidden bg-[#F8F9FA]">
+                    <KeynoteImage
+                      src={item.portrait}
+                      alt={item.portraitAlt}
+                      className="w-full h-full rounded-2xl"
+                      imgClassName="object-top rounded-2xl"
+                      priority
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F8F9FA] p-2 flex items-center justify-center shrink-0">
+                      <CompanyBrandLogo brand={item.brand} className="w-full h-full" />
+                    </div>
+                    <div>
+                      <h2 className="font-display font-extrabold text-2xl text-[#202124] leading-tight">
+                        {item.founder}
+                      </h2>
+                      <div className={`text-sm font-semibold mt-0.5 ${item.postClass}`}>
+                        {item.post}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-sm md:text-base text-[#5F6368] leading-[1.5]">
+                    {item.summary}
+                  </p>
+                </div>
+              </StaggerItem>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 16 — PASSION FOR TECHNOLOGY: ELON MUSK & STEVE JOBS
+  if (slide.id === 16) {
+    const pioneers: Array<{
+      brand: CompanyBrandId;
+      name: string;
+      post: string;
+      portrait: string;
+      portraitAlt: string;
+      summary: string;
+      postClass: string;
+    }> = [
+      {
+        brand: 'tesla',
+        name: 'Elon Musk',
+        post: 'CEO · Tesla & SpaceX',
+        portrait: KEYNOTE_IMAGES.elonMusk,
+        portraitAlt: 'Portrait of Elon Musk in an aerospace and electric vehicle lab',
+        summary: 'Passionate about electric cars, clean energy, and reusable rockets to push humanity forward.',
+        postClass: 'text-[#E82127]',
+      },
+      {
+        brand: 'apple',
+        name: 'Steve Jobs',
+        post: 'Co-Founder · Apple',
+        portrait: KEYNOTE_IMAGES.steveJobs,
+        portraitAlt: 'Portrait of Steve Jobs in a sunlit industrial design studio',
+        summary: 'Combined deep passion for technology and arts to build the Mac, iPhone, and iPad.',
+        postClass: 'text-[#202124]',
+      },
+    ];
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1520px] w-full mx-auto space-y-6">
+          <div>
+            <h1 className="type-display text-[#202124]">
+              <WordReveal text="Passion for Technology" delay={0.1} />
+            </h1>
+            <StaggerItem delay={0.2} yOffset={8}>
+              <p className="type-lead mt-1 text-[#5F6368]">
+                Elon Musk &amp; Steve Jobs
+              </p>
+            </StaggerItem>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {pioneers.map((person, idx) => (
+              <StaggerItem
+                key={person.name}
+                delay={0.18 + idx * 0.14}
+                yOffset={16}
+                className="flex"
+              >
+                <div className="w-full rounded-3xl bg-white border border-[#e2e8f0] p-5 md:p-6 shadow-[0_12px_34px_rgba(15,23,42,0.05)] flex flex-col gap-4">
+                  <div className="h-[clamp(220px,38dvh,390px)] w-full rounded-2xl overflow-hidden bg-[#F8F9FA]">
+                    <KeynoteImage
+                      src={person.portrait}
+                      alt={person.portraitAlt}
+                      className="w-full h-full rounded-2xl"
+                      imgClassName="object-top rounded-2xl"
+                      priority
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F8F9FA] p-2 flex items-center justify-center shrink-0">
+                      <CompanyBrandLogo brand={person.brand} className="w-full h-full" />
+                    </div>
+                    <div>
+                      <h2 className="font-display font-extrabold text-2xl text-[#202124] leading-tight">
+                        {person.name}
+                      </h2>
+                      <div className={`text-sm font-semibold mt-0.5 ${person.postClass}`}>
+                        {person.post}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-sm md:text-base text-[#5F6368] leading-[1.5]">
+                    {person.summary}
+                  </p>
+                </div>
+              </StaggerItem>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 17 — WHAT CAN STUDENTS BUILD?
+  if (slide.id === 17) {
+    const creations = [
+      {
+        name: 'Websites',
+        desc: 'School portals, club showcases, and community notices.',
+        image: KEYNOTE_IMAGES.platformGoogle,
+        alt: 'Clean modern web portal and search browser interface',
+      },
+      {
+        name: 'Applications',
+        desc: 'Study planners, attendance tools, and flashcards.',
+        image: KEYNOTE_IMAGES.platformConnectChat,
+        alt: 'Interactive web and mobile communication applications',
+      },
+      {
+        name: 'Calculators',
+        desc: 'Physics formulas, stoichiometry, and grade trackers.',
+        image: KEYNOTE_IMAGES.steamMath,
+        alt: 'Mathematical instruments, precision tools, and formula calculations',
+      },
+      {
+        name: 'Games',
+        desc: 'Nepali language puzzles and math arcade challenges.',
+        image: KEYNOTE_IMAGES.platformMetaSocial,
+        alt: 'Interactive mobile games and visual digital screens',
+      },
+      {
+        name: 'School Systems',
+        desc: 'Digital library catalogs and science lab inventory.',
+        image: KEYNOTE_IMAGES.steamTech,
+        alt: 'Laptop software dashboard and tablet school management system',
+      },
+      {
+        name: 'AI Chatbots',
+        desc: 'Bilingual study helpers answering syllabus questions.',
+        image: KEYNOTE_IMAGES.futureHorizon,
+        alt: 'Intelligent future AI study helper horizon',
+      },
+    ];
+    const activeCreation = creations[slide17Idx] ?? creations[0];
 
     return (
       <div className={wrapperClass}>
         <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
           <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
             <h1 className="type-title text-[#202124] mb-6">
-              <WordReveal text="Robotics & Electronics" delay={0.1} />
+              <WordReveal text="What Can Students Build?" delay={0.1} />
             </h1>
-            <div className="space-y-3.5">
-              {hardware.map((h, idx) => (
-                <StaggerItem
-                  key={h.part}
-                  delay={0.2 + idx * 0.14}
-                  className="pt-3 border-t border-[#DADCE0] first:border-t-0 first:pt-0"
-                >
-                  <h2 className="type-card-title text-[#202124]">{h.part}</h2>
-                  <p className="type-body mt-0.5">{h.desc}</p>
-                </StaggerItem>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+              {creations.map((c, idx) => {
+                const isActive = slide17Idx === idx;
+                return (
+                  <StaggerItem key={c.name} delay={0.16 + idx * 0.08}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSlide17Idx(idx)}
+                      onFocus={() => setSlide17Idx(idx)}
+                      onClick={() => setSlide17Idx(idx)}
+                      className={`w-full text-left pt-3.5 pb-1 border-t transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'border-[#1A73E8]' : 'border-[#DADCE0] hover:border-slate-400'
+                      }`}
+                    >
+                      <h2
+                        className={`type-card-title transition-colors ${
+                          isActive ? 'text-[#1A73E8]' : 'text-[#202124]'
+                        }`}
+                      >
+                        {c.name}
+                      </h2>
+                      <p className="type-body mt-1">{c.desc}</p>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
             </div>
           </div>
 
-          <StaggerItem delay={0.28} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
-            <div className="relative w-full h-full min-h-[320px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.arduinoLab}
-                alt={slide.imageAlt || 'Arduino Uno with ultrasonic sensor and servo motor'}
-                className="w-full h-full"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6">
-                <p className="text-sm md:text-base text-white/95 font-medium">
-                  Arduino Uno · HC-SR04 Ultrasonic Sensor · Servo Gear Actuator
+          <StaggerItem delay={0.32} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
+            <div className="relative w-full h-full min-h-[340px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeCreation.image}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeCreation.image}
+                    alt={activeCreation.alt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6 pointer-events-none">
+                <p className="text-sm md:text-base text-white/95 max-w-lg leading-relaxed">
+                  <span className="font-bold">{activeCreation.name}:</span> {activeCreation.desc}
                 </p>
               </div>
             </div>
@@ -1036,443 +1926,215 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 12 — ENGINEERING DESIGN PROCESS
-  if (slide.id === 12) {
-    const steps = [
+  // SLIDE 18 — ROBOTICS AND ELECTRONICS
+  if (slide.id === 18) {
+    const hardware = [
       {
-        name: 'Problem',
-        desc: 'Define exactly who faces the challenge and what constraints matter (cost, safety, materials).',
-        example: 'Identify why school overhead water tanks overflow and waste electricity daily.',
-        icon: Target,
-        barBg: 'bg-[#059669]',
-        textColor: 'text-[#059669]',
-        iconBox: 'bg-emerald-50 text-[#059669] border-emerald-200',
-        activeBorder: 'border-emerald-300',
+        part: 'Sensors',
+        desc: 'Ultrasonic eyes, moisture probes, infrared & temperature detectors.',
+        image: KEYNOTE_IMAGES.arduinoLab,
+        alt: 'HC-SR04 ultrasonic sensor wired to breadboard and electronics lab',
       },
       {
-        name: 'Imagine',
-        desc: 'Brainstorm multiple bold, creative possibilities before picking a single route.',
-        example: 'Compare float switches, ultrasonic depth sensors, and timed auto-cutoff relays.',
-        icon: Lightbulb,
-        barBg: 'bg-[#7C3AED]',
-        textColor: 'text-[#7C3AED]',
-        iconBox: 'bg-violet-50 text-[#7C3AED] border-violet-200',
-        activeBorder: 'border-violet-300',
+        part: 'Microcontrollers & Arduino',
+        desc: 'Compact programmable brains reading signals in milliseconds.',
+        image: KEYNOTE_IMAGES.closingCircuitCraft,
+        alt: 'Precision microcontroller board and electronic components on workbench',
       },
       {
-        name: 'Plan',
-        desc: 'Draw labeled sketches, choose components, and divide team responsibilities.',
-        example: 'Map Arduino pinouts, calculate NPR budget, and assign wiring & coding roles.',
-        icon: Compass,
-        barBg: 'bg-[#0284C7]',
-        textColor: 'text-[#0284C7]',
-        iconBox: 'bg-sky-50 text-[#0284C7] border-sky-200',
-        activeBorder: 'border-sky-300',
+        part: 'Motors & Actuators',
+        desc: 'Precision servos and DC motors turning code into physical movement.',
+        image: KEYNOTE_IMAGES.steamEng,
+        alt: 'Mechanical gears, aluminum truss, and motorized engineering parts',
       },
       {
-        name: 'Build',
-        desc: 'Assemble a quick working prototype to test core ideas in the real world.',
-        example: 'Wire the HC-SR04 sensor and relay module cleanly on a test breadboard.',
-        icon: Wrench,
-        barBg: 'bg-[#1A73E8]',
-        textColor: 'text-[#1A73E8]',
-        iconBox: 'bg-blue-50 text-[#1A73E8] border-blue-200',
-        activeBorder: 'border-blue-300',
+        part: 'Obstacle-Avoiding Robots',
+        desc: 'Autonomous rovers measuring distance and steering safely.',
+        image: KEYNOTE_IMAGES.openingRobotics,
+        alt: 'Students building and testing an autonomous robotics rover',
       },
       {
-        name: 'Test',
-        desc: 'Measure performance honestly under real conditions and record what fails.',
-        example: 'Run 10 water-fill trials, log false triggers, and measure cutoff response time.',
-        icon: FlaskConical,
-        barBg: 'bg-[#D97706]',
-        textColor: 'text-[#D97706]',
-        iconBox: 'bg-amber-50 text-[#D97706] border-amber-200',
-        activeBorder: 'border-amber-300',
-      },
-      {
-        name: 'Improve',
-        desc: 'Refine weak joints, fix bugs, and iterate calmly until reliable.',
-        example: 'Add waterproof sensor housing and debounce code so splashes never trip alarms.',
-        icon: Sparkles,
-        barBg: 'bg-[#E11D48]',
-        textColor: 'text-[#E11D48]',
-        iconBox: 'bg-rose-50 text-[#E11D48] border-rose-200',
-        activeBorder: 'border-rose-300',
-      },
-      {
-        name: 'Share',
-        desc: 'Present your design clearly so others can use, critique, and scale your work.',
-        example: 'Demonstrate live at Durgalaxmi Science Exhibition and open-source the guide.',
-        icon: Share2,
-        barBg: 'bg-[#0D9488]',
-        textColor: 'text-[#0D9488]',
-        iconBox: 'bg-teal-50 text-[#0D9488] border-teal-200',
-        activeBorder: 'border-teal-300',
+        part: 'Smart Dustbins',
+        desc: 'Touchless automated lids triggered cleanly by hand proximity.',
+        image: KEYNOTE_IMAGES.topicSmartDustbin,
+        alt: 'Student-built automated smart dustbin with ultrasonic sensor and Arduino',
       },
     ];
-    const currentStep = steps[edpStep];
-    const CurrentIcon = currentStep.icon;
-
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="type-display text-[#202124]">
-                <WordReveal text="The Engineering Design Process" delay={0.1} />
-              </h1>
-              <p className="type-body mt-1.5 text-[#5F6368] max-w-2xl">
-                An iterative seven-stage loop turning classroom curiosity into reliable real-world solutions.
-              </p>
-            </div>
-            <div className="hidden sm:flex items-center gap-3 font-mono-tabular text-xs font-semibold text-[#5F6368]">
-              <span>STAGE</span>
-              <span className={`text-sm font-bold ${currentStep.textColor}`}>
-                0{edpStep + 1}
-              </span>
-              <span className="text-slate-300">/</span>
-              <span>07</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {steps.map((s, idx) => {
-              const Icon = s.icon;
-              const isActive = edpStep === idx;
-              return (
-                <StaggerItem key={s.name} delay={0.16 + idx * 0.07}>
-                  <button
-                    type="button"
-                    onClick={() => setEdpStep(idx)}
-                    className={`w-full h-full rounded-2xl border bg-white text-left overflow-hidden transition-all duration-300 cursor-pointer flex flex-col justify-between ${
-                      isActive
-                        ? `${s.activeBorder} shadow-[0_14px_30px_rgba(15,23,42,0.08)] -translate-y-1`
-                        : 'border-[#e2e8f0] shadow-[0_2px_10px_rgba(15,23,42,0.02)] hover:border-slate-300 hover:shadow-[0_8px_20px_rgba(15,23,42,0.05)]'
-                    }`}
-                  >
-                    <div
-                      className={`h-1 w-full transition-colors duration-300 ${
-                        isActive ? s.barBg : 'bg-slate-200/80'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <div className="p-3.5 md:p-4 flex flex-col justify-between flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`font-mono-tabular text-xs font-bold ${
-                            isActive ? s.textColor : 'text-[#5F6368]'
-                          }`}
-                        >
-                          0{idx + 1}
-                        </span>
-                        <span
-                          className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${
-                            isActive
-                              ? s.iconBox
-                              : 'bg-[#F8F9FA] text-[#5F6368] border-[#e2e8f0]'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                      <div className="font-display font-bold text-base md:text-[17px] text-[#202124] mt-3 tracking-tight">
-                        {s.name}
-                      </div>
-                    </div>
-                  </button>
-                </StaggerItem>
-              );
-            })}
-          </div>
-
-          <StaggerItem delay={0.58}>
-            <div className="rounded-2xl bg-white border border-[#e2e8f0] shadow-[0_18px_48px_rgba(15,23,42,0.07)] overflow-hidden">
-              <div className="h-1 w-full bg-slate-100" aria-hidden="true">
-                <motion.div
-                  className={`h-full ${currentStep.barBg}`}
-                  initial={false}
-                  animate={{ width: `${((edpStep + 1) / steps.length) * 100}%` }}
-                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </div>
-
-              <div className="p-6 md:p-8">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={currentStep.name}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
-                  >
-                    <div className="lg:col-span-7 space-y-2.5">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${currentStep.iconBox}`}
-                        >
-                          <CurrentIcon className="w-4 h-4" />
-                        </span>
-                        <span
-                          className={`font-mono-tabular text-xs font-semibold uppercase tracking-wider ${currentStep.textColor}`}
-                        >
-                          Stage 0{edpStep + 1} of 07 · Engineering Loop
-                        </span>
-                      </div>
-
-                      <h2 className="type-title text-[#202124] pt-0.5">
-                        {currentStep.name}
-                      </h2>
-
-                      <p className="type-lead max-w-2xl text-[#3C4043]">
-                        {currentStep.desc}
-                      </p>
-                    </div>
-
-                    <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-                      <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#e2e8f0]">
-                        <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-[#5F6368]">
-                          In Practice · School Lab
-                        </div>
-                        <p className="text-sm text-[#202124] leading-relaxed mt-1">
-                          {currentStep.example}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-1.5" aria-hidden="true">
-                          {steps.map((st, idx) => (
-                            <button
-                              key={st.name}
-                              type="button"
-                              onClick={() => setEdpStep(idx)}
-                              aria-label={`Jump to ${st.name}`}
-                              className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                                edpStep === idx
-                                  ? `w-6 ${st.barBg}`
-                                  : 'w-2 bg-slate-200 hover:bg-slate-300'
-                              }`}
-                            />
-                          ))}
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setEdpStep((s) => (s - 1 + steps.length) % steps.length)}
-                            aria-label="Previous Stage"
-                            className="p-2.5 rounded-xl border border-[#e2e8f0] bg-white hover:bg-[#F8F9FA] text-[#202124] transition-colors cursor-pointer"
-                          >
-                            <ArrowLeft className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEdpStep((s) => (s + 1) % steps.length)}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#202124] hover:bg-slate-800 text-white text-sm font-semibold whitespace-nowrap transition-colors shadow-sm cursor-pointer"
-                          >
-                            <span>Next Stage</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          </StaggerItem>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 13 — MATHEMATICS BEYOND NUMBERS
-  if (slide.id === 13) {
-    const domains = [
-      { id: 'cricket' as const, label: 'Cricket Statistics', detail: 'Strike rates, projected scores, and ball-tracking 3D geometry.' },
-      { id: 'architecture' as const, label: 'Architecture', detail: 'Triangular load trusses, symmetry, and Golden Ratio proportions.' },
-      { id: 'ai' as const, label: 'Artificial Intelligence', detail: 'Probability distributions, vectors, and gradient optimization.' },
-    ];
-
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center h-full min-h-0">
-          <div className="lg:col-span-6 space-y-5">
-            <h1 className="type-title text-[#202124]">
-              <WordReveal text="Mathematics Beyond Numbers" delay={0.1} />
-            </h1>
-            <p className="type-lead max-w-xl">
-              Math powers cricket analytics, earthquake-safe architecture, AI models, finance, science, and engineering.
-            </p>
-
-            <div className="space-y-2.5">
-              {domains.map((d, idx) => (
-                <StaggerItem key={d.id} delay={0.2 + idx * 0.14}>
-                  <button
-                    type="button"
-                    onClick={() => setMathLens(d.id)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all ${
-                      mathLens === d.id
-                        ? 'bg-[#202124] border-[#202124] text-white shadow-sm'
-                        : 'bg-[#F8F9FA] border-[#DADCE0] text-[#202124] hover:border-slate-400 hover:bg-white'
-                    }`}
-                  >
-                    <div className="font-display font-bold text-base md:text-lg">{d.label}</div>
-                    <div
-                      className={`text-xs md:text-sm mt-1 ${
-                        mathLens === d.id ? 'text-slate-300' : 'text-[#5F6368]'
-                      }`}
-                    >
-                      {d.detail}
-                    </div>
-                  </button>
-                </StaggerItem>
-              ))}
-            </div>
-            <div className="text-xs text-[#5F6368]">
-              Also essential in: Finance · Physics &amp; Chemistry · Civil &amp; Software Engineering
-            </div>
-          </div>
-
-          <StaggerItem delay={0.32} className="lg:col-span-6 flex items-center justify-center">
-            <div className="w-full max-w-2xl h-[clamp(280px,52dvh,540px)] rounded-2xl bg-[#F8F9FA] border border-[#DADCE0] p-6 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-xs font-mono-tabular text-[#5F6368]">
-                <span className="font-semibold text-[#202124]">
-                  {mathLens === 'cricket'
-                    ? 'T20 Run-Rate & Win Curve'
-                    : mathLens === 'architecture'
-                    ? 'Bridge Truss Load Geometry'
-                    : 'Neural Decision Boundary'}
-                </span>
-                <span className="text-[#1A73E8] font-semibold">Interactive Model</span>
-              </div>
-
-              <svg viewBox="0 0 360 220" className="w-full h-full my-2" aria-hidden="true">
-                <g stroke="rgba(32,33,36,0.1)" strokeWidth="1">
-                  <line x1="30" y1="30" x2="30" y2="190" />
-                  <line x1="30" y1="190" x2="340" y2="190" />
-                  <line x1="30" y1="110" x2="340" y2="110" strokeDasharray="4 4" />
-                  <line x1="185" y1="30" x2="185" y2="190" strokeDasharray="4 4" />
-                </g>
-
-                {mathLens === 'cricket' && (
-                  <g>
-                    <path
-                      d="M30 175 C90 165, 130 135, 185 112 C240 88, 285 65, 330 42"
-                      fill="none"
-                      stroke="#1A73E8"
-                      strokeWidth="3.5"
-                    />
-                    <path
-                      d="M30 182 C95 175, 150 160, 210 140 C260 124, 300 105, 330 92"
-                      fill="none"
-                      stroke="#5F6368"
-                      strokeWidth="2.5"
-                      strokeDasharray="5 4"
-                    />
-                    <circle cx="185" cy="112" r="5" fill="#1A73E8" />
-                    <circle cx="330" cy="42" r="5" fill="#1A73E8" />
-                  </g>
-                )}
-
-                {mathLens === 'architecture' && (
-                  <g stroke="#1A73E8" strokeWidth="2.5" fill="none">
-                    <polygon points="45,175 115,65 185,175" />
-                    <polygon points="115,65 185,175 255,65" />
-                    <polygon points="185,175 255,65 325,175" />
-                    <line x1="45" y1="175" x2="325" y2="175" stroke="#202124" strokeWidth="3" />
-                    <circle cx="115" cy="65" r="4.5" fill="#EA8600" stroke="none" />
-                    <circle cx="255" cy="65" r="4.5" fill="#EA8600" stroke="none" />
-                  </g>
-                )}
-
-                {mathLens === 'ai' && (
-                  <g>
-                    <g stroke="rgba(26,115,232,0.38)" strokeWidth="1.5">
-                      <line x1="80" y1="60" x2="180" y2="50" />
-                      <line x1="80" y1="60" x2="180" y2="110" />
-                      <line x1="80" y1="60" x2="180" y2="170" />
-                      <line x1="80" y1="150" x2="180" y2="50" />
-                      <line x1="80" y1="150" x2="180" y2="110" />
-                      <line x1="80" y1="150" x2="180" y2="170" />
-                      <line x1="180" y1="50" x2="290" y2="110" />
-                      <line x1="180" y1="110" x2="290" y2="110" />
-                      <line x1="180" y1="170" x2="290" y2="110" />
-                    </g>
-                    <circle cx="80" cy="60" r="10" fill="#1A73E8" />
-                    <circle cx="80" cy="150" r="10" fill="#1A73E8" />
-                    <circle cx="180" cy="50" r="10" fill="#4F46E5" />
-                    <circle cx="180" cy="110" r="10" fill="#4F46E5" />
-                    <circle cx="180" cy="170" r="10" fill="#4F46E5" />
-                    <circle cx="290" cy="110" r="12" fill="#188038" />
-                  </g>
-                )}
-              </svg>
-
-              <div className="text-xs md:text-sm text-[#5F6368]">
-                {mathLens === 'cricket'
-                  ? 'Exponential acceleration vs required run rate across 20 overs.'
-                  : mathLens === 'architecture'
-                  ? 'Triangulated force distribution prevents structural collapse.'
-                  : 'Weighted linear combinations predicting real-world outcomes.'}
-              </div>
-            </div>
-          </StaggerItem>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 14 — THE IMPORTANCE OF ARTS
-  if (slide.id === 14) {
-    const artPillars = [
-      { title: 'Creativity', desc: 'Asking unexpected questions engineers miss.' },
-      { title: 'Graphic Design', desc: 'Typography, clarity, and visual hierarchy.' },
-      { title: 'UI / UX Design', desc: 'Making complex tools effortless for everyone.' },
-      { title: 'Storytelling', desc: 'Helping communities trust and adopt innovation.' },
-      { title: 'Product Design', desc: 'Balancing beauty, comfort, and durability.' },
-    ];
+    const activeHardware = hardware[slide18Idx] ?? hardware[0];
 
     return (
       <div className={wrapperClass}>
         <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
-          <StaggerItem delay={0.2} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
-            <div className="w-full h-full min-h-[320px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
-              <KeynoteImage
-                src={KEYNOTE_IMAGES.designStudio}
-                alt={slide.imageAlt || 'Students sketching product designs and UI'}
-                className="w-full h-full"
-              />
-            </div>
-          </StaggerItem>
-
           <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
-            <h1 className="type-title text-[#202124]">
-              <WordReveal text="Engineering makes it work. Arts makes people love it." delay={0.1} />
+            <h1 className="type-title text-[#202124] mb-6">
+              <WordReveal text="Robotics & Electronics" delay={0.1} />
             </h1>
-            <div className="mt-7 space-y-3.5">
-              {artPillars.map((item, idx) => (
-                <StaggerItem
-                  key={item.title}
-                  delay={0.26 + idx * 0.12}
-                  className="pt-3 border-t border-[#DADCE0] first:border-t-0 first:pt-0 flex flex-wrap items-baseline gap-x-2"
-                >
-                  <span className="font-display font-bold text-base md:text-lg text-[#202124]">
-                    {item.title}
-                  </span>
-                  <span className="text-slate-400" aria-hidden="true">—</span>
-                  <span className="type-body">{item.desc}</span>
-                </StaggerItem>
-              ))}
+            <div className="space-y-3">
+              {hardware.map((h, idx) => {
+                const isActive = slide18Idx === idx;
+                return (
+                  <StaggerItem key={h.part} delay={0.16 + idx * 0.08}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSlide18Idx(idx)}
+                      onFocus={() => setSlide18Idx(idx)}
+                      onClick={() => setSlide18Idx(idx)}
+                      className={`w-full text-left pt-3 pb-1 border-t first:border-t-0 first:pt-0 transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'border-[#1A73E8]' : 'border-[#DADCE0] hover:border-slate-400'
+                      }`}
+                    >
+                      <h2
+                        className={`type-card-title transition-colors ${
+                          isActive ? 'text-[#1A73E8]' : 'text-[#202124]'
+                        }`}
+                      >
+                        {h.part}
+                      </h2>
+                      <p className="type-body mt-0.5">{h.desc}</p>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
             </div>
           </div>
+
+          <StaggerItem delay={0.28} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
+            <div className="relative w-full h-full min-h-[340px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeHardware.image}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeHardware.image}
+                    alt={activeHardware.alt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6 pointer-events-none">
+                <p className="text-sm md:text-base text-white/95 font-medium max-w-lg leading-relaxed">
+                  <span className="font-bold">{activeHardware.part}:</span> {activeHardware.desc}
+                </p>
+              </div>
+            </div>
+          </StaggerItem>
         </div>
       </div>
     );
   }
 
-  // SLIDE 15 — PRACTICAL STEAM PROJECTS
-  if (slide.id === 15) {
+  // SLIDE 19 — THE IMPORTANCE OF ARTS
+  if (slide.id === 19) {
+    const artPillars = [
+      {
+        title: 'Creativity',
+        desc: 'Asking unexpected questions engineers miss.',
+        image: KEYNOTE_IMAGES.steamArts,
+        alt: 'Creative studio desk with color palettes and artistic sketches',
+      },
+      {
+        title: 'Graphic Design',
+        desc: 'Typography, clarity, and visual hierarchy.',
+        image: KEYNOTE_IMAGES.closingDesignTable,
+        alt: 'Graphic layouts, typography, and visual design materials on studio table',
+      },
+      {
+        title: 'UI / UX Design',
+        desc: 'Making complex tools effortless for everyone.',
+        image: KEYNOTE_IMAGES.designStudio,
+        alt: 'Students sketching clean UI wireframes and user experiences',
+      },
+      {
+        title: 'Storytelling',
+        desc: 'Helping communities trust and adopt innovation.',
+        image: KEYNOTE_IMAGES.platformYoutube,
+        alt: 'Digital media and visual storytelling studio',
+      },
+      {
+        title: 'Product Design',
+        desc: 'Balancing beauty, comfort, and durability.',
+        image: KEYNOTE_IMAGES.platformAppleCinema,
+        alt: 'Sleek industrial product design hardware and aluminum craftsmanship',
+      },
+    ];
+    const activeArt = artPillars[slide19Idx] ?? artPillars[0];
+
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch h-full min-h-0">
+          <div className="lg:col-span-5 flex flex-col justify-center min-h-0">
+            <h1 className="type-title text-[#202124]">
+              <WordReveal text="Engineering makes it work. Arts makes people love it." delay={0.1} />
+            </h1>
+            <div className="mt-7 space-y-3">
+              {artPillars.map((item, idx) => {
+                const isActive = slide19Idx === idx;
+                return (
+                  <StaggerItem key={item.title} delay={0.18 + idx * 0.08}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setSlide19Idx(idx)}
+                      onFocus={() => setSlide19Idx(idx)}
+                      onClick={() => setSlide19Idx(idx)}
+                      className={`w-full text-left pt-3 pb-1 border-t first:border-t-0 first:pt-0 flex flex-wrap items-baseline gap-x-2 transition-colors duration-200 cursor-pointer ${
+                        isActive ? 'border-[#1A73E8]' : 'border-[#DADCE0] hover:border-slate-400'
+                      }`}
+                    >
+                      <span
+                        className={`font-display font-bold text-base md:text-lg transition-colors ${
+                          isActive ? 'text-[#1A73E8]' : 'text-[#202124]'
+                        }`}
+                      >
+                        {item.title}
+                      </span>
+                      <span className="text-slate-400" aria-hidden="true">—</span>
+                      <span className="type-body">{item.desc}</span>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+            </div>
+          </div>
+
+          <StaggerItem delay={0.28} className="lg:col-span-7 min-h-0 hidden sm:flex items-center">
+            <div className="relative w-full h-full min-h-[340px] max-h-[76dvh] rounded-2xl overflow-hidden border border-[#DADCE0] shadow-[0_20px_50px_rgba(32,33,36,0.08)]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeArt.image}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <KeynoteImage
+                    src={activeArt.image}
+                    alt={activeArt.alt}
+                    className="w-full h-full"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-6 pointer-events-none">
+                <p className="text-sm md:text-base text-white/95 max-w-lg leading-relaxed">
+                  <span className="font-bold">{activeArt.title}:</span> {activeArt.desc}
+                </p>
+              </div>
+            </div>
+          </StaggerItem>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 20 — PRACTICAL STEAM PROJECTS
+  if (slide.id === 20) {
     const catalog = {
       beginner: [
         {
@@ -1605,7 +2267,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
                   className="rounded-2xl bg-white border border-[#e2e8f0] shadow-[0_10px_30px_rgba(15,23,42,0.05)] hover:shadow-[0_16px_40px_rgba(15,23,42,0.09)] transition-shadow overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="p-3 pb-0 h-[clamp(155px,24dvh,255px)] w-full">
+                    <div className="p-3 pb-0 h-[clamp(170px,26dvh,275px)] w-full">
                       <KeynoteImage
                         src={proj.image}
                         alt={proj.imageAlt}
@@ -1638,8 +2300,8 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 16 — STEAM AND ENTREPRENEURSHIP
-  if (slide.id === 16) {
+  // SLIDE 21 — STEAM AND ENTREPRENEURSHIP
+  if (slide.id === 21) {
     const stages = [
       { title: 'Problem', desc: 'Spot an urgent everyday need in your community.' },
       { title: 'Idea', desc: 'Design an affordable, practical solution.' },
@@ -1652,19 +2314,19 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto space-y-8">
+        <div className="max-w-[1600px] w-full mx-auto space-y-7 lg:space-y-8">
           <div>
             <h1 className="type-display text-[#202124]">
               <WordReveal text="From Prototype to Community Impact" delay={0.1} />
             </h1>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch">
             {stages.map((st, idx) => (
               <StaggerItem
                 key={st.title}
                 delay={0.14 + idx * 0.12}
-                className={`p-5 rounded-xl border ${
+                className={`p-5 md:p-6 min-h-[clamp(150px,21dvh,215px)] rounded-xl border flex flex-col justify-between ${
                   idx === stages.length - 1
                     ? 'bg-[#202124] text-white border-[#202124] sm:col-span-2 lg:col-span-2'
                     : 'bg-[#F8F9FA] text-[#202124] border-[#DADCE0]'
@@ -1699,8 +2361,8 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 17 — THE FUTURE OF STEAM
-  if (slide.id === 17) {
+  // SLIDE 22 — THE FUTURE OF STEAM
+  if (slide.id === 22) {
     const horizons = [
       { title: 'Artificial Intelligence', desc: 'Smart assistants in healthcare, agriculture, and personalized education.' },
       { title: 'Autonomous Robotics', desc: 'Precision machines assisting rescue, manufacturing, and energy grids.' },
@@ -1712,7 +2374,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
 
     return (
       <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto space-y-7">
+        <div className="max-w-[1600px] w-full mx-auto space-y-8 lg:space-y-10">
           <div>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -1726,12 +2388,12 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 lg:gap-y-10">
             {horizons.map((h, idx) => (
               <StaggerItem
                 key={h.title}
                 delay={0.18 + idx * 0.12}
-                className="pt-4 border-t border-[#DADCE0]"
+                className="pt-5 border-t border-[#DADCE0]"
               >
                 <div className="font-mono-tabular text-xs font-semibold text-[#1A73E8] mb-1.5">
                   0{idx + 1}
@@ -1748,124 +2410,8 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 18 — INTERACTIVE STUDENT CHALLENGE
-  if (slide.id === 18) {
-    return (
-      <div className={wrapperClass}>
-        <div className="max-w-[1600px] w-full mx-auto space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h1 className="type-title text-[#202124]">
-                <WordReveal text="Challenge: Stop Water Wastage at School" delay={0.1} />
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F8F9FA] border border-[#DADCE0]">
-              <span className="font-mono-tabular text-lg font-bold text-[#1A73E8] w-10">
-                {timerSeconds}s
-              </span>
-              <button
-                type="button"
-                onClick={() => setTimerRunning((r) => !r)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202124] text-white text-xs font-medium"
-              >
-                <Play className="w-3.5 h-3.5" />
-                {timerRunning ? 'Pause' : 'Start 60s'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTimerRunning(false);
-                  setTimerSeconds(60);
-                }}
-                className="p-1.5 rounded-lg text-[#5F6368] hover:text-[#202124] hover:bg-slate-200/70"
-                aria-label="Reset brainstorm timer"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <StaggerItem delay={0.2} className="p-6 rounded-2xl bg-[#F8F9FA] border border-[#DADCE0]">
-              <div className="flex items-center gap-2 text-[#1A73E8] font-semibold text-xs uppercase tracking-wider mb-2">
-                <Droplets className="w-4 h-4" />
-                <span>01. The Problem</span>
-              </div>
-              <p className="type-body">
-                Overhead tanks overflow when pumps stay on too long, and taps are accidentally left dripping between classes.
-              </p>
-            </StaggerItem>
-
-            <StaggerItem
-              delay={0.35}
-              className={`p-6 rounded-2xl border transition-all ${
-                challengeStage >= 2
-                  ? 'bg-white border-[#1A73E8] shadow-sm'
-                  : 'bg-[#F8F9FA] border-[#DADCE0] opacity-60'
-              }`}
-            >
-              <div className="flex items-center gap-2 text-amber-700 font-semibold text-xs uppercase tracking-wider mb-2">
-                <Lightbulb className="w-4 h-4" />
-                <span>02. Student Brainstorm</span>
-              </div>
-              {challengeStage >= 2 ? (
-                <p className="type-body">
-                  What sensor detects tank fullness? How can we shut off water automatically without wasting electricity?
-                </p>
-              ) : (
-                <p className="text-sm text-[#5F6368]">Click below to reveal brainstorming clues.</p>
-              )}
-            </StaggerItem>
-
-            <StaggerItem
-              delay={0.5}
-              className={`p-6 rounded-2xl border transition-all ${
-                challengeStage >= 3
-                  ? 'bg-[#202124] text-white border-[#202124] shadow-md'
-                  : 'bg-[#F8F9FA] border-[#DADCE0] opacity-60'
-              }`}
-            >
-              <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs uppercase tracking-wider mb-2">
-                <Wrench className="w-4 h-4" />
-                <span>03. STEAM Blueprint</span>
-              </div>
-              {challengeStage >= 3 ? (
-                <p className="text-sm md:text-base text-slate-200 leading-[1.6]">
-                  Mount an ultrasonic sensor inside the tank connected to an Arduino relay that turns off the pump at 95% full, plus IR auto-shutoff sink valves.
-                </p>
-              ) : (
-                <p className="text-sm text-[#5F6368]">Reveal after students share their ideas.</p>
-              )}
-            </StaggerItem>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {challengeStage < 3 ? (
-              <button
-                type="button"
-                onClick={() => setChallengeStage((s) => (s < 3 ? ((s + 1) as 1 | 2 | 3) : 3))}
-                className="px-5 py-2.5 rounded-lg bg-[#1A73E8] hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
-              >
-                {challengeStage === 1 ? 'Reveal Brainstorm Clues' : 'Reveal Example STEAM Solution'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setChallengeStage(1)}
-                className="px-5 py-2.5 rounded-lg bg-[#F8F9FA] hover:bg-slate-200 text-[#202124] border border-[#DADCE0] text-sm font-medium transition-colors"
-              >
-                Reset Challenge Reveal
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // SLIDE 19 — OUR STEAM VISION
-  if (slide.id === 19) {
+  // SLIDE 23 — OUR STEAM VISION
+  if (slide.id === 23) {
     const values = [
       { title: 'Learning by Doing', desc: 'Hands-on labs and builds over passive memorization.' },
       { title: 'Teamwork Across Grades', desc: 'Grades 6–12 mentoring and collaborating together.' },
@@ -1914,7 +2460,53 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({ slide, compact = f
     );
   }
 
-  // SLIDE 20 — CLOSING
+  // SLIDE 24 — A QUESTION TO BEGIN (THINKER REFLECTION BEFORE CLOSING)
+  if (slide.id === 24) {
+    return (
+      <div className={wrapperClass}>
+        <div className="max-w-[1680px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <h1 className="type-display text-[#202124]">
+              <WordReveal
+                text="“What will you create to change the world?”"
+                delay={0.14}
+                wordDelay={0.08}
+              />
+            </h1>
+
+            <StaggerItem delay={0.85} className="pt-2 space-y-4">
+              <button
+                type="button"
+                onClick={() => setShowPromptHint((v) => !v)}
+                className="px-5 py-2.5 rounded-xl bg-[#202124] hover:bg-slate-800 text-white text-sm font-medium transition-colors cursor-pointer"
+              >
+                {showPromptHint ? 'Hide Classroom Prompt' : 'Reveal Classroom Prompt'}
+              </button>
+              {showPromptHint && (
+                <p className="type-lead max-w-xl">
+                  Look at one everyday challenge in Attariya — clean water, flood safety, farming, or learning. Every breakthrough begins with one student asking why.
+                </p>
+              )}
+            </StaggerItem>
+          </div>
+
+          <StaggerItem delay={0.32} className="lg:col-span-6 hidden sm:block">
+            <div className="h-[clamp(280px,56dvh,600px)] w-full rounded-2xl overflow-hidden border border-[#e2e8f0] bg-white p-1.5 shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
+              <KeynoteImage
+                src={KEYNOTE_IMAGES.thinkerStudent}
+                alt={slide.imageAlt || 'Thoughtful student thinker seated by a sunlit window reflecting on future creations'}
+                className="w-full h-full rounded-xl"
+                imgClassName="rounded-xl"
+                priority
+              />
+            </div>
+          </StaggerItem>
+        </div>
+      </div>
+    );
+  }
+
+  // SLIDE 25 — CLOSING
   return (
     <div className={wrapperClass}>
       <div className="max-w-[1680px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">

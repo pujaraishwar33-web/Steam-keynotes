@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, MessageSquare, Lightbulb, HelpCircle, Users } from 'lucide-react';
-import { SlideMeta } from '../data/slidesData';
+import { SLIDES_DATA, SlideMeta } from '../data/slidesData';
 
 interface NotesDrawerProps {
   isOpen: boolean;
@@ -19,7 +19,7 @@ export const NotesDrawer: React.FC<NotesDrawerProps> = ({ isOpen, onClose, slide
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
         <div>
           <span className="font-mono-tabular text-xs font-semibold text-[#1A73E8]">
-            Slide {String(slide.id).padStart(2, '0')} / 20
+            Slide {String(slide.id).padStart(2, '0')} / {SLIDES_DATA.length}
           </span>
           <h2 className="font-display text-base font-bold text-[#202124] mt-0.5">
             {slide.title}
